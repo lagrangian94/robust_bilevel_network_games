@@ -1,0 +1,48 @@
+  [HUCAP] 거점 4: hᵁ 300 → 200
+  [HUCAP] 거점 14: hᵁ 300 → 200
+--- oracle 재현 g=10 S=20 x={4:200;13:300;14:200} λᵁ=10000 목표 -2863.99 gap 1.0e-03 상한 300s, 스레드 12, 추가 인자 (resp = true, dd = true)
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+    [nz-α-B&B-dr] t=  68.0s nodes=  129 open=   27 LB=-2875.827613 UB=-2186.763382 gap=2.396e-01
+    [nz-α-B&B-dr] t= 128.2s nodes=  285 open=   91 LB=-2872.176314 UB=-2414.190972 gap=1.595e-01
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 188.3s nodes=  469 open=  143 LB=-2872.158694 UB=-2522.722762 gap=1.217e-01
+    [nz-α-B&B-dr] t= 248.5s nodes=  694 open=  208 LB=-2870.771821 UB=-2620.706750 gap=8.711e-02
+abb_lpdump_patch: nz_alpha_bnb_dr 재정의 (NZ_LPDUMP = /home/swkim/rbng_runs/lplab20/dump)
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — dd = true, resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 28 개 × 시나리오 20 × worker 11)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+RESULT g=10 S=20 x={4:200;13:300;14:200} V in [-2870.2709, -2651.5827] (304s) 노드 844, 이완 2509s, 평가 407s, 범위 26s (MIP 0, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.22, 수치 오류 2, 루트 UB -1416.6463
+DD 선별 (패치): (nodes = 3, mips = 0, empty = 0, cut = 0, skip = 0, pruned_after = 0, t_lp = 0.6, n_lp = 2216, t_mip = 0.0, rechk = 0, rechk_inf = 0, objstop = 0, face_hit = 0, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+느린 노드 (상위 10): [(35.36068415641785, 0.027429289, 35.259223845, 0.0), (33.98225808143616, 0.024607432, 33.911343915, 0.0), (31.54590392112732, 0.028498294, 31.102408849, 0.0), (30.013195991516113, 0.027619007, 29.923886789, 0.0)]
+전선 저장: orep_front_g10_S20_lplab20.jls (열린 노드 291)
+전선: 열린 노드 291, 상한 ≤ 목표 2 (1%), 상한 범위 [-2866.65, -2651.58], 목표 -2863.99, incumbent -2870.27

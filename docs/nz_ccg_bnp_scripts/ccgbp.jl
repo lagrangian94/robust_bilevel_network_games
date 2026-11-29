@@ -6,6 +6,8 @@
 #        start 를 기본으로 했다가 되돌림 (같은 날 11 시): 잘 닫히는 S = 5 지리 13 에서 367 대 239 s (+54%), S = 20 지리 11 루트 CG 936 s. 기본은 end 그대로 (2·3 으로 마감 루트 CG 가 예비 시간을 온전히 받음),
 #    (2) 2 단계 노드 처리·strong branching 의 열 생성에도 마감 검사 (마감에 걸린 노드는 물려받은 하한으로 열린 노드에 되돌림),
 #    (3) 가격 MILP 에 블록 약쌍대 (PRICE_WD 1, nz_belief_ccg 의 wd: 정수 x 에서 약쌍대로 성립해 유효, LP 완화를 −1e7 바닥에서 올림). 예전 동작 = ROOT_EXACT=end PRICE_WD=0.
+#  2026-11-29 오후 (사용자 "응 넣고 진행해", md 11.36): belief 생성기를 스레드마다 따로 만들지 않고 하나 만든 뒤 JuMP copy_model 로 복사 (mkgens).
+#    S = 20 지리 11 에서 12 개 동시 구성 16.2 s → 1.9 s, 복사본 값 차 0 (실험실 gen_build_lab.jl). 생성기 LP 는 같으므로 속도만 바뀜.
 #  가격 생성기 순서: 한 걸음 이웃 → tabu (DLH 2008 식, TABU) → 정확 MILP. oracle = 저장소 α-B&B nz_alpha_bnb_dr (HUCAP).
 #  주요 환경 변수 (기본값): GEO 1, S 10, NB 3, R 0.2, TL 3600, TOL 5e-3, ETA 1e-4, MU·MU_MAX·LAMU 1e4,
 #    NS 10, TABU 1 (TB_START 3, TB_IT 5, TB_NS 10, TB_LEN 5, TB_CMAX 10), HUCAP 1, ORCL_RESP 1, ORCL_TL 900,
@@ -100,9 +102,18 @@ mutable struct Blk
 end
 blks = Blk[]; cache = Dict{Tuple{Int,Int},Float64}(); visited = Int[]; visset = Set{Int}(); lastsupp = Int[]
 t_build = Ref(0.0); t_lp = Ref(0.0); n_lp = Ref(0); t_mip = Ref(0.0); n_mip = Ref(0); nodes_mip = Ref(0); t_rmp = Ref(0.0); n_rmp = Ref(0)
+"생성기 G 를 env 위에 복사 (같은 LP, 묶음 번호 grp). JuMP 식을 다시 만들지 않아 _bccg_gen 보다 훨씬 빠름"
+function copygen(G::BCCGGen, env, grp)
+    P2, rm = copy_model(G.P)
+    set_optimizer(P2, () -> (o = Gurobi.Optimizer(env); MOI.set(o, MOI.Silent(), true); MOI.set(o, MOI.RawOptimizerAttribute("Threads"), 1); o))
+    return BCCGGen(P2, [rm[v] for v in G.xv], [rm[c] for c in G.fixc], copy(G.d), copy(G.r), G.μ, grp, Dict{Vector{Float64},Float64}())
+end
 function mkgens(d, r, μ)
     out = Vector{Any}(undef, NT)
-    t_build[] += @elapsed (@sync for th in 1:NT; Threads.@spawn (out[th] = _bccg_gen(C, d, r, μ, envs[th], th)); end)
+    t_build[] += @elapsed begin   # 2026-11-29: 하나 만들고 나머지는 복사 (스레드마다 _bccg_gen 을 동시에 부르면 12 개에 16 s, 복사는 2 s)
+        out[1] = _bccg_gen(C, d, r, μ, envs[1], 1)
+        @sync for th in 2:NT; Threads.@spawn (out[th] = copygen(out[1], envs[th], th)); end
+    end
     out
 end
 add_lpblk!(d, r, μ) = (push!(blks, Blk(:lp, copy(d), copy(r), μ, mkgens(d, r, μ), 0.0, Float64[])); length(blks))
