@@ -1,14 +1,15 @@
 # ccgbp.jl — belief 블록 CCG 를 Dantzig–Wolfe branch-and-price 한 나무로. **기본 판 = v17 (2026-11-27 고정, 사용자 "17로 고정")**.
 #  절차·근거는 docs/nz_ccg_bnp_2026-11-23.md 10·11 절 (v9~v17 의 변경은 11.8~11.19). 지난 판 (v3~v18)·생성기·큐는 old/ 에 있음.
-#  구성: 1 단계 (루트 휴리스틱 열 생성 + belief 탐색 + oracle) → 루트 정확 CG (하한 인증, 상한 ROOT_CAP) → 2 단계 B&P (노드마다 휴리스틱 열 생성, 자르거나 주차할 수 있을 때만 정확 가격 MILP·Farley 하한).
+#  구성: 1 단계 (루트 휴리스틱 열 생성 + belief 탐색 + oracle) → 2 단계 B&P (노드마다 휴리스틱 열 생성, 자르거나 주차할 수 있을 때만 정확 가격 MILP·Farley 하한).
 #  2026-11-29 수정 (사용자 "123 해서 고쳐", md 11.36): S = 20 지리 11 에서 하한이 끝까지 −Inf (루트 정확 CG 를 마감에만 돌렸는데 노드가 예비 시간을 먹고, 시간 상한에 걸린 가격 MILP bound 가 −1e7).
-#    (1) ROOT_EXACT 기본 end → start (1 단계 끝에 루트 정확 CG, 상한 ROOT_CAP 1,200 s, 정확 반복의 가격 MILP 는 남은 시간을 블록 수로 나눠 씀),
+#    (1) 정확 반복에 마감이 있으면 가격 MILP 에 남은 시간을 활성 블록 수로 나눠 줌. ROOT_EXACT=start 는 1 단계 끝에 루트 정확 CG (상한 ROOT_CAP 1,200 s).
+#        start 를 기본으로 했다가 되돌림 (같은 날 11 시): 잘 닫히는 S = 5 지리 13 에서 367 대 239 s (+54%), S = 20 지리 11 루트 CG 936 s. 기본은 end 그대로 (2·3 으로 마감 루트 CG 가 예비 시간을 온전히 받음),
 #    (2) 2 단계 노드 처리·strong branching 의 열 생성에도 마감 검사 (마감에 걸린 노드는 물려받은 하한으로 열린 노드에 되돌림),
 #    (3) 가격 MILP 에 블록 약쌍대 (PRICE_WD 1, nz_belief_ccg 의 wd: 정수 x 에서 약쌍대로 성립해 유효, LP 완화를 −1e7 바닥에서 올림). 예전 동작 = ROOT_EXACT=end PRICE_WD=0.
 #  가격 생성기 순서: 한 걸음 이웃 → tabu (DLH 2008 식, TABU) → 정확 MILP. oracle = 저장소 α-B&B nz_alpha_bnb_dr (HUCAP).
 #  주요 환경 변수 (기본값): GEO 1, S 10, NB 3, R 0.2, TL 3600, TOL 5e-3, ETA 1e-4, MU·MU_MAX·LAMU 1e4,
 #    NS 10, TABU 1 (TB_START 3, TB_IT 5, TB_NS 10, TB_LEN 5, TB_CMAX 10), HUCAP 1, ORCL_RESP 1, ORCL_TL 900,
-#    ORCL_THETA 0.75, TREE_SHARE 0.2, ROOT_EXACT start (2026-11-29 전 end), ROOT_CAP 1200, PRICE_WD 1, PH1_CAP 300, PH1_TOT 900, PH1_SHARE 0.3,
+#    ORCL_THETA 0.75, TREE_SHARE 0.2, ROOT_EXACT end, ROOT_CAP 1200 (start 일 때만), PRICE_WD 1, PH1_CAP 300, PH1_TOT 900, PH1_SHARE 0.3,
 #    ABB_PATCH "" (빈 값 = 저장소 α-B&B; 실험용 α-B&B 재정의 파일 경로를 주면 include, 예 abb_dd_patch.jl), ORCL_KW (α-B&B 추가 인자, 2026-11-28 부터 기본 "(dd=true,)" = 저장소 선별 DD + 강쌍대 cut, md 11.33; DD 끔은 "(dd=false,)". 2026-11-29 부터 함수 기본도 DD 켬이라 "NamedTuple()" 도 DD 켬, md 11.34).
 #  실행: GRB_LICENSE_FILE=... julia -t 12,1 --project=. docs/nz_ccg_bnp_scripts/ccgbp.jl   (oracle 때문에 interactive 스레드 1 개 필요)
 root = "C:/Users/user/robust_bilevel_network_games"
@@ -31,7 +32,7 @@ const ORCL_KW = eval(Meta.parse(envf("ORCL_KW", isempty(ABB_PATCH) ? "(dd=true,)
 const PH1_TOT = parse(Float64, envf("PH1_TOT", "900"))   # v15: 1 단계에서 결론 없는 점의 누적 oracle 시간 상한
 const PH1_SHARE = parse(Float64, envf("PH1_SHARE", "0.3"))   # v16: 1 단계 총량 몫 (경과가 PH1_SHARE·TL 을 넘으면 다음 반복 안 함)
 const ORCL_THETA = parse(Float64, envf("ORCL_THETA", "0.75")); const TREE_SHARE = parse(Float64, envf("TREE_SHARE", "0.2"))
-const ROOT_EXACT = envf("ROOT_EXACT", "start")   # start (2026-11-29 기본: 1 단계 끝, 2 단계 전에 루트 정확 CG, 상한 ROOT_CAP) | end (2026-11-28 까지 기본: B&P 가 끝나지 않으면 마감 직전에 한 번) | off
+const ROOT_EXACT = envf("ROOT_EXACT", "end")   # end (기본: B&P 가 끝나지 않으면 마감 직전에 한 번, 예비 RESERVE) | start (1 단계 끝, 2 단계 전에 루트 정확 CG, 상한 ROOT_CAP. 2026-11-29 오전 잠깐 기본, md 11.36) | off
 ROOT_EXACT in ("end", "start", "off") || error("ccgbp: ROOT_EXACT 는 end·start·off")
 const ROOT_CAP = parse(Float64, envf("ROOT_CAP", "1200"))   # 2026-11-29: start 의 루트 정확 CG 시간 상한 (넘기면 멈추고 그때까지의 Farley 하한을 씀, 어느 반복에서나 유효)
 ROOT_CAP > 0 || error("ccgbp: ROOT_CAP 는 양수")
