@@ -1,0 +1,115 @@
+  [설정] η 1.0e-04, μ 1.0e+04 (상한 1.0e+04), oracle λᵁ 1.0e+04, μη = 1
+--- ccgbp 2026-11-29 수정: 루트 정확 CG end (start 면 1 단계 끝, 상한 1200s), 가격 MILP 블록 약쌍대 켬, 2 단계 열 생성 마감 검사
+--- ccgbp (기본 판 = v17) | tabu 가격 켬: 시작 3·걸음 5·이웃 10·tabu 길이 5·열 상한 10) | ccgbp v16 (v15 + 1 단계 총량 몫 0.30·TL = 2160s) | ccgbp v15 (v14 + oracle 패치 없음 인자 (dd = true,), 1 단계 결론 없으면 누적 900s 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 300s (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ 0.75, 나무 몫 0.20, 루트 정확 CG end; HUCAP=true, resp=true; 평가기 κ 단계 (0.0, 1.0e-11, 1.0e-9, 1.0e-7)) | SB_K 3 PH1 true ORCL_TL 900 PSTOP true
+ g=8 coupled r=0.20 S=20, 스레드 12, tol 5.0e-03, μ 1e+04, η 0.0001, NS 10, SEED_ALL false, NTOP 5, CGTOL 1.0e-03
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+  [시작] t 하한 -8000.01 (낙관값 LP 0.4s)
+  [ph1] 루트 RMP -1536.63, 마스터 UB -1536.63 (x={7:300;10:300;11:200}), 블록 1, LP 누적 165 (경과 8s)
+    [탐색] x={7:300;10:300;11:200}    t -3586.63 → -3279.90 (block), 블록 2
+  [ph1] 루트 RMP -1436.80, 마스터 UB -1436.80 (x={7:300;10:200;13:200}), 블록 2, LP 누적 451 (경과 15s)
+    [탐색] x={7:300;10:200;13:200}    t -3286.80 → -3251.48 (block), 블록 3
+  [ph1] 루트 RMP -1400.45, 마스터 UB -1383.79 (x={7:300;10:200;13:200}), 블록 3, LP 누적 1093 (경과 22s)
+    [탐색] x={7:300;10:200;13:200}    t -3233.79 → -3197.38 (block), 블록 4
+  [ph1] 루트 RMP -1344.26, 마스터 UB -1344.26 (x={7:300;10:200;13:200}), 블록 4, LP 누적 1524 (경과 28s)
+    [탐색] x={7:300;10:200;11:200}    t -3194.26 → -3171.08 (block), 블록 5
+  [ph1] 루트 RMP -1303.73, 마스터 UB -1303.73 (x={7:300;10:200;11:200}), 블록 5, LP 누적 1770 (경과 35s)
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+  [orcl] x={7:300;10:200;11:200}    V in [-3151.21, -2625.04] (정확값 -3151.21), t0 -3153.73, 목표 -3148.84 (304s, 상한 300s) block, 블록 6, LB -Inf UB -775.04 (경과 345s)
+         α-B&B: 노드 934, 이완 2476s, 평가 550s, 범위 27s (MIP 0, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.20, 수치 오류 1
+  [ph1] 루트 RMP -1303.73, 마스터 UB -1303.73 (x={7:300;10:200;13:200}), 블록 6, LP 누적 2119 (경과 348s)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+  [orcl] x={7:300;10:200;13:200}    V in [-3153.66, -2669.13] (정확값 -3153.66), t0 -3153.73, 목표 -3148.84 (300s, 상한 300s) block, 블록 7, LB -Inf UB -819.13 (경과 653s)
+         α-B&B: 노드 1079, 이완 2575s, 평가 475s, 범위 31s (MIP 0, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.20, 수치 오류 1
+  [ph1] 루트 RMP -1303.66, 마스터 UB -1303.66 (x={7:300;10:200;13:200}), 블록 7, LP 누적 2407 (경과 656s)
+  [orcl] x={7:300;10:200;13:200}    V in [-3151.02, -2916.96] (정확값 -3151.02), t0 -3153.66, 목표 -3148.77 (301s, 상한 300s, 이어 풂) block, 블록 8, LB -Inf UB -1066.96 (경과 959s)
+         α-B&B: 노드 1653, 이완 2431s, 평가 592s, 범위 84s (MIP 212, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.21, 수치 오류 0
+  [ph1] 루트 RMP -1301.30, 마스터 UB -1300.99 (x={7:300;10:200;13:200}), 블록 8, LP 누적 3337 (경과 963s)
+    [탐색] x={7:300;10:200;13:300}    t -3316.28 → -3291.08 (block), 블록 9
+  [ph1] 루트 RMP -1301.30, 마스터 UB -1300.99 (x={7:300;10:200;13:200}), 블록 9, LP 누적 3784 (경과 974s)
+    [탐색] x={7:300;10:200;13:300}    t -3273.09 → -3251.27 (block), 블록 10
+  [ph1] 루트 RMP -1301.30, 마스터 UB -1300.99 (x={7:300;10:200;13:200}), 블록 10, LP 누적 4317 (경과 985s)
+    [탐색] x={7:300;10:200;11:300}    t -3243.88 → -3230.16 (block), 블록 11
+  [ph1] 루트 RMP -1301.30, 마스터 UB -1300.99 (x={7:300;10:200;13:200}), 블록 11, LP 누적 4960 (경과 997s)
+    [탐색] x={7:300;11:200;13:200}    t -2500.44 → -2489.09 (block), 블록 12
+  [ph1] 루트 RMP -1301.30, 마스터 UB -1300.99 (x={7:300;10:200;13:200}), 블록 12, LP 누적 5474 (경과 1012s)
+  [orcl] x={7:300;10:200;13:200}    V in [-3130.76, -2932.90] (정확값 -3130.76), t0 -3150.99, 목표 -3146.11 (63s, 상한 300s, 이어 풂) block, 블록 13, LB -Inf UB -1082.90 (경과 1082s)
+         α-B&B: 노드 169, 이완 304s, 평가 113s, 범위 13s (MIP 43, 실패 0), 재확인 0s, ipopt 1, 고정 비율 0.22, 수치 오류 0
+  [ph1] 루트 RMP -1288.54, 마스터 UB -1280.71 (x={7:300;10:200;11:200}), 블록 13, LP 누적 6969 (경과 1089s)
+    [탐색] x={7:300;10:200;11:200}    t -3130.71 → -3123.20 (block), 블록 14
+  [ph1] 루트 RMP -1277.99, 마스터 UB -1271.42 (x={7:300;10:200;11:200}), 블록 14, LP 누적 7947 (경과 1097s)
+    [탐색] x={10:200;11:200;13:200}   t -1904.94 → -1857.84 (block), 블록 15
+  [ph1] 루트 RMP -1276.13, 마스터 UB -1271.42 (x={7:300;10:200;11:200}), 블록 15, LP 누적 8983 (경과 1112s)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+  [orcl] x={7:300;10:200;11:200}    V in [-3151.02, -2854.31] (정확값 -3151.02), t0 -3121.42, 목표 -3116.65 (300s, 상한 300s, 이어 풂) none, 블록 15, LB -Inf UB -1082.90 (경과 1423s)
+         α-B&B: 노드 1393, 이완 2235s, 평가 845s, 범위 54s (MIP 83, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.21, 수치 오류 3
+  [ph1] 결론 없음 → 같은 점 이어 풂 (누적 607s / 900s)
+  [ph1] 루트 RMP -1276.13, 마스터 UB -1271.42 (x={7:300;10:200;11:200}), 블록 15, LP 누적 9325 (경과 1424s)
+    [탐색] x={7:300;10:200;11:300}    t -3230.16 → -3225.46 (block), 블록 16
+  [ph1] 루트 RMP -1274.67, 마스터 UB -1271.42 (x={7:300;10:200;11:200}), 블록 16, LP 누적 10035 (경과 1437s)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+  [orcl] x={7:300;10:200;11:200}    V in [-3151.02, -2980.72] (정확값 -3151.02), t0 -3121.42, 목표 -3116.65 (300s, 상한 300s, 이어 풂) none, 블록 16, LB -Inf UB -1130.72 (경과 1743s)
+         α-B&B: 노드 1730, 이완 2479s, 평가 481s, 범위 138s (MIP 546, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.23, 수치 오류 1
+  [1 단계 끝] 1743s, belief 16, UB -1130.72 (v16: 끝난 까닭 같은 점 누적 PH1_TOT, 총량 몫 2160s)
+  [node   1] root                               깊이 0: RMP -1274.67, LB -Inf, 분수, 열린 0, 주차 0, LB* -Inf UB -1130.72, 마스터 inc -1271.42 (PT -1272.69), 블록 16, MILP 0 (경과 1751s)
+      [sb] o11 (0.210): 열림 -1274.67, 닫힘 -1271.42, 점수 5.82e-06
+      [sb] o9 (0.790): 열림 -1271.42, 닫힘 -1274.67, 점수 6.31e-06
+  [node   2] root o9=0                          깊이 1: RMP -1274.67, LB -Inf, 분수, 열린 1, 주차 0, LB* -Inf UB -1130.72, 마스터 inc -1271.42 (PT -1272.69), 블록 16, MILP 0 (경과 1779s)
+    [탐색] x={6:200;7:300;13:200}     t -2987.98 → -2967.09 (block), 블록 17
+  [node   3] root o9=0 x31=1                    깊이 2: RMP -1271.42, LB -1271.42, 정수, 열린 2, 주차 0, LB* -Inf UB -1130.72, 마스터 inc -1271.42 (PT -1272.69), 블록 17, MILP 1 (경과 1797s)
+  [node   4] root o9=0 x31=0                    깊이 2: RMP -1193.88, LB -1263.61, 정수, 열린 1, 주차 1, LB* -Inf UB -1130.72, 마스터 inc -1271.42 (PT -1272.69), 블록 17, MILP 5 (경과 1909s)
+  [node   5] root o9=1                          깊이 1: RMP -1271.42, LB -1271.42, 정수, 열린 0, 주차 2, LB* -Inf UB -1130.72, 마스터 inc -1271.42 (PT -1272.69), 블록 17, MILP 9 (경과 1942s)
+  [마스터 풀림] 주차 3, 막힘 0, LB -1271.42, cinc {7:300;10:200;11:200} (mval -1271.42, PT -1272.69, 목표 UB ≤ -1266.65) → oracle
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+  [orcl] x={7:300;10:200;11:200}    V in [-3122.88, -3106.28] (정확값 -3122.88), t0 -3121.42, 목표 -3116.65 (900s, 상한 900s, 이어 풂) none, 블록 17, LB -1271.42 UB -1256.28 (경과 2842s)
+         α-B&B: 노드 6512, 이완 7640s, 평가 1101s, 범위 514s (MIP 1522, 실패 0), 재확인 7s, ipopt 17, 고정 비율 0.24, 수치 오류 8
+  [마스터 풀림] 주차 3, 막힘 0, LB -1271.42, cinc {7:300;10:200;11:200} (mval -1271.42, PT -1272.69, 목표 UB ≤ -1266.65) → oracle
+  [orcl] x={7:300;10:200;11:200}    V in [-3122.79, -3116.91] (정확값 -3122.79), t0 -3121.42, 목표 -3116.65 (281s, 상한 900s, 이어 풂) none, 블록 17, LB -1271.42 UB -1266.91 (경과 3124s)
+         α-B&B: 노드 1585, 이완 2089s, 평가 386s, 범위 81s (MIP 66, 실패 0), 재확인 5s, ipopt 5, 고정 비율 0.24, 수치 오류 5
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 28 개 × 시나리오 20 × worker 11)
+RESULT ccgbp g=8 status=Optimal x={7:300;10:200;11:200} LB=-1271.4168 UB=-1266.9137 gap=0.355% beliefs=17 노드 5 (가지침 0, 정확 3, 정수 3, 남은 3, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=3123.6 (1 단계 1743s)
+  시간: oracle 8 번 2750s, 탐색 55 번 109s, 블록 LP 14222 번 98s, 가격 MILP 9 번 126s (노드 31139), RMP 916 번 7s (crossover 재시도 0), 생성기 구성 11s; 서로 다른 점 3875 / 8464
+  v12: 주차 3 번, 다시 엶 3 번, 마스터 incumbent oracle 2 번, 엄격 정확 CG 0 번, 후보점 15
+  v13: α 재사용 위반 0 번 (정확 평가 27 번 3s), α 풀 8
+  v14: 1 단계 상한 300s, 마감 루트 CG 건너뜀, 2 단계 마감 TL (하한 있음)
+  열: RMP 에 들어간 열 (블록 합) 3379, 서로 다른 열 1266, 번호를 붙인 점 7197 / |X| 8464
+  v17: tabu 켬, 라운드 48 (열 찾음 16), 넣은 열 44, LP 5332 번, 21s; 정확 MILP 가 넣은 열 6 개의 지지점 최소 해밍 거리 4:1 5:1 6:4
