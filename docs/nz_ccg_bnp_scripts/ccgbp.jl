@@ -1,10 +1,14 @@
 # ccgbp.jl — belief 블록 CCG 를 Dantzig–Wolfe branch-and-price 한 나무로. **기본 판 = v17 (2026-11-27 고정, 사용자 "17로 고정")**.
 #  절차·근거는 docs/nz_ccg_bnp_2026-11-23.md 10·11 절 (v9~v17 의 변경은 11.8~11.19). 지난 판 (v3~v18)·생성기·큐는 old/ 에 있음.
-#  구성: 1 단계 (루트 휴리스틱 열 생성 + belief 탐색 + oracle) → 2 단계 B&P (노드마다 휴리스틱 열 생성, 자르거나 주차할 수 있을 때만 정확 가격 MILP·Farley 하한).
+#  구성: 1 단계 (루트 휴리스틱 열 생성 + belief 탐색 + oracle) → 루트 정확 CG (하한 인증, 상한 ROOT_CAP) → 2 단계 B&P (노드마다 휴리스틱 열 생성, 자르거나 주차할 수 있을 때만 정확 가격 MILP·Farley 하한).
+#  2026-11-29 수정 (사용자 "123 해서 고쳐", md 11.36): S = 20 지리 11 에서 하한이 끝까지 −Inf (루트 정확 CG 를 마감에만 돌렸는데 노드가 예비 시간을 먹고, 시간 상한에 걸린 가격 MILP bound 가 −1e7).
+#    (1) ROOT_EXACT 기본 end → start (1 단계 끝에 루트 정확 CG, 상한 ROOT_CAP 1,200 s, 정확 반복의 가격 MILP 는 남은 시간을 블록 수로 나눠 씀),
+#    (2) 2 단계 노드 처리·strong branching 의 열 생성에도 마감 검사 (마감에 걸린 노드는 물려받은 하한으로 열린 노드에 되돌림),
+#    (3) 가격 MILP 에 블록 약쌍대 (PRICE_WD 1, nz_belief_ccg 의 wd: 정수 x 에서 약쌍대로 성립해 유효, LP 완화를 −1e7 바닥에서 올림). 예전 동작 = ROOT_EXACT=end PRICE_WD=0.
 #  가격 생성기 순서: 한 걸음 이웃 → tabu (DLH 2008 식, TABU) → 정확 MILP. oracle = 저장소 α-B&B nz_alpha_bnb_dr (HUCAP).
 #  주요 환경 변수 (기본값): GEO 1, S 10, NB 3, R 0.2, TL 3600, TOL 5e-3, ETA 1e-4, MU·MU_MAX·LAMU 1e4,
 #    NS 10, TABU 1 (TB_START 3, TB_IT 5, TB_NS 10, TB_LEN 5, TB_CMAX 10), HUCAP 1, ORCL_RESP 1, ORCL_TL 900,
-#    ORCL_THETA 0.75, TREE_SHARE 0.2, ROOT_EXACT end, PH1_CAP 300, PH1_TOT 900, PH1_SHARE 0.3,
+#    ORCL_THETA 0.75, TREE_SHARE 0.2, ROOT_EXACT start (2026-11-29 전 end), ROOT_CAP 1200, PRICE_WD 1, PH1_CAP 300, PH1_TOT 900, PH1_SHARE 0.3,
 #    ABB_PATCH "" (빈 값 = 저장소 α-B&B; 실험용 α-B&B 재정의 파일 경로를 주면 include, 예 abb_dd_patch.jl), ORCL_KW (α-B&B 추가 인자, 2026-11-28 부터 기본 "(dd=true,)" = 저장소 선별 DD + 강쌍대 cut, md 11.33; DD 끔은 "(dd=false,)". 2026-11-29 부터 함수 기본도 DD 켬이라 "NamedTuple()" 도 DD 켬, md 11.34).
 #  실행: GRB_LICENSE_FILE=... julia -t 12,1 --project=. docs/nz_ccg_bnp_scripts/ccgbp.jl   (oracle 때문에 interactive 스레드 1 개 필요)
 root = "C:/Users/user/robust_bilevel_network_games"
@@ -27,8 +31,11 @@ const ORCL_KW = eval(Meta.parse(envf("ORCL_KW", isempty(ABB_PATCH) ? "(dd=true,)
 const PH1_TOT = parse(Float64, envf("PH1_TOT", "900"))   # v15: 1 단계에서 결론 없는 점의 누적 oracle 시간 상한
 const PH1_SHARE = parse(Float64, envf("PH1_SHARE", "0.3"))   # v16: 1 단계 총량 몫 (경과가 PH1_SHARE·TL 을 넘으면 다음 반복 안 함)
 const ORCL_THETA = parse(Float64, envf("ORCL_THETA", "0.75")); const TREE_SHARE = parse(Float64, envf("TREE_SHARE", "0.2"))
-const ROOT_EXACT = envf("ROOT_EXACT", "end")   # end (기본: B&P 가 끝나지 않으면 마감 직전에 루트 정확 CG 한 번) | start (v10·v11 처럼 2 단계 전) | off
+const ROOT_EXACT = envf("ROOT_EXACT", "start")   # start (2026-11-29 기본: 1 단계 끝, 2 단계 전에 루트 정확 CG, 상한 ROOT_CAP) | end (2026-11-28 까지 기본: B&P 가 끝나지 않으면 마감 직전에 한 번) | off
 ROOT_EXACT in ("end", "start", "off") || error("ccgbp: ROOT_EXACT 는 end·start·off")
+const ROOT_CAP = parse(Float64, envf("ROOT_CAP", "1200"))   # 2026-11-29: start 의 루트 정확 CG 시간 상한 (넘기면 멈추고 그때까지의 Farley 하한을 씀, 어느 반복에서나 유효)
+ROOT_CAP > 0 || error("ccgbp: ROOT_CAP 는 양수")
+const PRICE_WD = envf("PRICE_WD", "1") == "1"   # 2026-11-29: 가격 MILP 에 블록 약쌍대 (nz_belief_ccg 의 wd) 켬/끔
 const RESERVE = ROOT_EXACT == "end" ? min(1200.0, 0.2 * TL) : 0.0; const TLB = TL - RESERVE   # B&P·oracle 마감 (남은 RESERVE 는 마감 루트 CG 몫)
 dl() = isfinite(LB) ? TL : TLB   # v14: 나무가 유효 하한을 가지면 루트 CG 대비책이 필요 없으므로 TL 까지
 0 < PH1_SHARE <= 1 || error("ccgbp: PH1_SHARE 는 (0, 1]")
@@ -44,6 +51,7 @@ nd = make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=1, eps_hat=RR, ep
 @printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g\n", ETA, MU, MU_MAX, LAMU, MU * ETA)
 K = nd.meta[:K]; nx = nd.nx; m, ny = nz_m(nd), nz_ny(nd); A = nd.A; XE = nz_xentries(nd); S = nd.S
 NT = Threads.nthreads()
+@printf("--- ccgbp 2026-11-29 수정: 루트 정확 CG %s (start 면 1 단계 끝, 상한 %.0fs), 가격 MILP 블록 약쌍대 %s, 2 단계 열 생성 마감 검사\n", ROOT_EXACT, ROOT_CAP, PRICE_WD ? "켬" : "끔")
 @printf("--- ccgbp (기본 판 = v17) | tabu 가격 %s: 시작 %d·걸음 %d·이웃 %d·tabu 길이 %d·열 상한 %d) | ccgbp v16 (v15 + 1 단계 총량 몫 %.2f·TL = %.0fs) | ccgbp v15 (v14 + oracle 패치 %s 인자 %s, 1 단계 결론 없으면 누적 %.0fs 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 %.0fs (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ %.2f, 나무 몫 %.2f, 루트 정확 CG %s; HUCAP=%s, resp=%s; 평가기 κ 단계 %s) | SB_K %d PH1 %s ORCL_TL %.0f PSTOP %s\n",
         TABU ? "켬" : "끔", TB_START, TB_IT, TB_NS, TB_LEN, TB_CMAX, PH1_SHARE, PH1_SHARE * TL, isempty(ABB_PATCH) ? "없음" : basename(ABB_PATCH), string(ORCL_KW), PH1_TOT, PH1_CAP, ORCL_THETA, TREE_SHARE, ROOT_EXACT, HUCAP, ORCL_RESP, string(_BCCG_KAPPAS), SB_K, PH1, ORCL_TL, PSTOP); @printf(" g=%d coupled r=%.2f S=%d, 스레드 %d, tol %.1e, μ %.3g, η %.3g, NS %d, SEED_ALL %s, NTOP %d, CGTOL %.1e\n", GEO, RR, S, NT, TOL, MU, ETA, NS, SEED_ALL, NTOP, CGTOL); flush(stdout)
 wall = time()
@@ -162,7 +170,7 @@ function pricemip(b, wb, πb, σb, stopv, N; tlim=600.0)
         @variable(Mp, xb[1:nx], Bin); @variable(Mp, tb >= -1e7); @constraint(Mp, sum(xb) <= nd.gamma)
         for (ix, rhs) in get(nd.meta, :omp_card, Tuple{Vector{Int},Int}[]); @constraint(Mp, sum(xb[i] for i in ix) <= rhs); end
         for i in 1:nx; nd.x_allowed[i] || fix(xb[i], 0.0; force=true); end
-        _bccg_add_block!(merge(C, (M = Mp, x = xb, t0 = tb)), blks[b].d, blks[b].r, blks[b].μ)
+        _bccg_add_block!(merge(C, (M = Mp, x = xb, t0 = tb, wd = PRICE_WD)), blks[b].d, blks[b].r, blks[b].μ)   # 2026-11-29: 블록 약쌍대 (정수 x 에서 이미 성립 → 정수해 불변, LP 완화만 조임)
         set_optimizer_attribute(Mp, "MIPGap", 1e-6); set_optimizer_attribute(Mp, "IntFeasTol", 1e-9); set_optimizer_attribute(Mp, "IntegralityFocus", 1)
         set_optimizer_attribute(Mp, "PoolSolutions", 10)
         pmods[b] = (Mp, xb, tb)
@@ -269,6 +277,8 @@ function dwsolve!(N; exact=true, ubglob=Inf, stopat=Inf, cgtol=CGTOL, trel=1e-4,
     while true
         it += 1
         v, w, π, σ, supp, xv = rmp(N)
+        # 2026-11-29: 마감 (2 단계 노드·strong branching·루트 정확 CG 상한). lb = 앞서 마친 정확 반복의 Farley 하한 (없으면 −Inf), 그대로 유효
+        time() > deadline && return lb, v, xv, ubm, cbest, topl, (it = it, nex = nex)
         tolabs = trel * max(1, abs(v))
         need = Tuple{Int,Int}[]; candb = Dict{Int,Vector{Int}}()
         for b in eachindex(blks)
@@ -304,9 +314,10 @@ function dwsolve!(N; exact=true, ubglob=Inf, stopat=Inf, cgtol=CGTOL, trel=1e-4,
         cut = min(isfinite(ubglob) ? ubglob - TOL * max(1.0, abs(ubglob)) : Inf, stopat)
         need = isfinite(cut) ? v - cut : 0.0
         allow = (PSTOP && need > 0 && nw > 0) ? max(tolabs, 0.9 * need / nw) : tolabs
+        nleft = nw   # 2026-11-29: 마감이 있으면 남은 시간을 남은 블록 수로 나눠 (한 블록이 시간을 다 먹어 나머지 bound 가 바닥에 남지 않게). 마감 Inf 면 전과 같은 600 s
         for b in eachindex(blks)
             if blks[b].kind == :lp && w[b] > 1e-9
-                bnd, zs, inc = pricemip(b, w[b], π[b], σ[b], σ[b] - allow, N; tlim=min(600.0, max(1.0, deadline - time())))
+                bnd, zs, inc = pricemip(b, w[b], π[b], σ[b], σ[b] - allow, N; tlim=min(600.0, max(1.0, (deadline - time()) / max(nleft, 1)))); nleft -= 1
                 lbit += min(0.0, bnd - σ[b])
                 if inc - σ[b] < -tolabs
                     evalpairs!([(zc, b) for zc in zs])
@@ -601,7 +612,7 @@ function children(N, xv, vpar)
         SB_K <= 1 && return (mk_open(cands[1], vpar), mk_close(cands[1], vpar))
         best = nothing; bsc = -Inf
         for j in cands
-            r1 = dwsolve!(mk_open(j, vpar); exact=false); r0 = dwsolve!(mk_close(j, vpar); exact=false)
+            r1 = dwsolve!(mk_open(j, vpar); exact=false, deadline=wall + dl()); r0 = dwsolve!(mk_close(j, vpar); exact=false, deadline=wall + dl())   # 2026-11-29: 마감 검사
             e1 = r1[2]; e0 = r0[2]; upd_inc!(vcat(r1[6], r0[6]))
             sc = max(e1 - vpar, 1e-6) * max(e0 - vpar, 1e-6)
             @printf("      [sb] o%d (%.3f): 열림 %.2f, 닫힘 %.2f, 점수 %.3g\n", j, o[j], e1, e0, sc); flush(stdout)
@@ -648,7 +659,7 @@ function root_exact!(tag; deadline=Inf)
     rr
 end
 if ROOT_EXACT == "start" && time() - wall < TLB
-    rr = root_exact!("시작")
+    rr = root_exact!(@sprintf("1 단계 끝, 상한 %.0fs", ROOT_CAP); deadline=min(wall + TL, time() + ROOT_CAP))   # 2026-11-29: 상한 (v10·v11 의 start 는 상한 없음)
     rr[1] < Inf && (global ROOT = Node(ROOT.f0, ROOT.f1, ROOT.opn, rr[1], rr[2], 0, "root"))
 end
 openq = [ROOT]; nproc = 0; nprune = 0; nexact = 0; nint = 0; nb_seen[] = length(blks)
@@ -672,22 +683,25 @@ while time() - wall < dl()
     global nproc += 1
     local r
     while true
-        r = dwsolve!(N; exact=false); r[1] == Inf && break
-        upd_inc!(r[6]); trysearch(filter(c -> !gapok(mval(c)), r[6])) || break    # 이미 UB − tol 위인 점의 belief 는 가지치기를 못 바꿈
+        r = dwsolve!(N; exact=false, deadline=wall + dl()); r[1] == Inf && break   # 2026-11-29: 마감 검사
+        upd_inc!(r[6]); time() - wall >= dl() && break
+        trysearch(filter(c -> !gapok(mval(c)), r[6])) || break    # 이미 UB − tol 위인 점의 belief 는 가지치기를 못 바꿈
     end
     if r[1] == Inf; global nprune += 1; continue; end            # 실행불가 노드
     length(blks) != nb_seen[] && (refresh_cinc!(); nb_seen[] = length(blks))
+    # 2026-11-29: 휴리스틱 열 생성·탐색 중 마감 → 이 노드는 증명한 것이 없으므로 물려받은 하한 그대로 열린 노드에 되돌림 (LB 계산에 남도록). 루프 머리에서 끝남
+    if time() - wall >= dl(); push!(openq, N); global nproc -= 1; continue; end
     v, xv = r[2], r[3]; lbN = N.lb
     integral = all(i -> abs(xv[i] - round(xv[i])) < 1e-6, al)
     if v >= min(gapcut(), PT()) || integral                     # 자르거나 주차할 수 있을 때만 정확 가격 (v12: 주차 기준 PT 도)
-        r = dwsolve!(N; exact=true, ubglob=UB, stopat=PT()); global nexact += 1; upd_inc!(r[6])
+        r = dwsolve!(N; exact=true, ubglob=UB, stopat=PT(), deadline=wall + dl()); global nexact += 1; upd_inc!(r[6])   # 2026-11-29: 마감 검사 (멈춰도 하한은 유효)
         lbN = max(lbN, r[1]); v, xv = r[2], r[3]; integral = all(i -> abs(xv[i] - round(xv[i])) < 1e-6, al)
     end
     c = integral ? pid(round.(xv)) : 0
     if integral
         global nint += 1; upd_inc!([c])
         if lbN < min(gapcut(), PT())                              # 정수 RMP 인데 증명된 하한이 모자람 → 엄격한 정확 CG 한 번
-            r = dwsolve!(N; exact=true, ubglob=UB, stopat=PT(), cgtol=0.0, trel=1e-7); n_strict[] += 1; lbN = max(lbN, r[1])
+            r = dwsolve!(N; exact=true, ubglob=UB, stopat=PT(), cgtol=0.0, trel=1e-7, deadline=wall + dl()); n_strict[] += 1; lbN = max(lbN, r[1])   # 2026-11-29: 마감 검사
         end
     end
     @printf("  [node %3d] %-34s 깊이 %d: RMP %.2f, LB %.2f, %s, 열린 %d, 주차 %d, LB* %.2f UB %.2f, 마스터 inc %.2f (PT %.2f), 블록 %d, MILP %d (경과 %.0fs)\n",

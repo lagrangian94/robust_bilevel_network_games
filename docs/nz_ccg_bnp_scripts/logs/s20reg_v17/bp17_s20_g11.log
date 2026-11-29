@@ -1,0 +1,141 @@
+  [설정] η 1.0e-04, μ 1.0e+04 (상한 1.0e+04), oracle λᵁ 1.0e+04, μη = 1
+--- ccgbp (기본 판 = v17) | tabu 가격 켬: 시작 3·걸음 5·이웃 10·tabu 길이 5·열 상한 10) | ccgbp v16 (v15 + 1 단계 총량 몫 0.30·TL = 2160s) | ccgbp v15 (v14 + oracle 패치 없음 인자 (dd = true,), 1 단계 결론 없으면 누적 900s 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 300s (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ 0.75, 나무 몫 0.20, 루트 정확 CG end; HUCAP=true, resp=true; 평가기 κ 단계 (0.0, 1.0e-11, 1.0e-9, 1.0e-7)) | SB_K 3 PH1 true ORCL_TL 900 PSTOP true
+ g=11 coupled r=0.20 S=20, 스레드 12, tol 5.0e-03, μ 1e+04, η 0.0001, NS 10, SEED_ALL false, NTOP 5, CGTOL 1.0e-03
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+  [시작] t 하한 -8000.01 (낙관값 LP 0.4s)
+  [ph1] 루트 RMP -1790.43, 마스터 UB -1790.43 (x={9:400;10:400}), 블록 1, LP 누적 77 (경과 27s)
+    [탐색] x={9:400;10:400}           t -3690.43 → -3000.77 (block), 블록 2
+  [ph1] 루트 RMP -1413.50, 마스터 UB -1413.50 (x={4:300;5:300}), 블록 2, LP 누적 1855 (경과 61s)
+    [탐색] x={4:300;5:300}            t -2913.50 → -2827.26 (block), 블록 3
+  [ph1] 루트 RMP -1462.21, 마스터 UB -1462.21 (x={5:300;7:200;9:200}), 블록 3, LP 누적 2696 (경과 87s)
+    [탐색] x={5:300;7:200;9:200}      t -3312.21 → -3271.84 (block), 블록 4
+  [ph1] 루트 RMP -1421.16, 마스터 UB -1419.81 (x={7:200;9:200;11:300}), 블록 4, LP 누적 4387 (경과 122s)
+    [탐색] x={7:200;9:200;11:300}     t -3269.81 → -3249.70 (block), 블록 5
+  [ph1] 루트 RMP -1417.64, 마스터 UB -1409.86 (x={5:300;7:200;9:200}), 블록 5, LP 누적 5605 (경과 152s)
+    [탐색] x={7:200;9:200;10:300}     t -3257.63 → -3245.03 (block), 블록 6
+  [ph1] 루트 RMP -1416.77, 마스터 UB -1409.86 (x={5:300;7:200;9:200}), 블록 6, LP 누적 7266 (경과 190s)
+    [탐색] x={7:200;9:200;11:300}     t -3246.75 → -3232.93 (block), 블록 7
+  [ph1] 루트 RMP -1415.61, 마스터 UB -1409.86 (x={5:300;7:200;9:200}), 블록 7, LP 누적 9125 (경과 231s)
+    [탐색] x={3:300;7:200;9:200}      t -3226.48 → -3200.78 (block), 블록 8
+  [ph1] 루트 RMP -1415.61, 마스터 UB -1409.86 (x={5:300;7:200;9:200}), 블록 8, LP 누적 9773 (경과 269s)
+    [탐색] x={5:300;7:200;9:200}      t -3259.86 → -3250.60 (block), 블록 9
+  [ph1] 루트 RMP -1400.60, 마스터 UB -1400.60 (x={5:300;7:200;9:200}), 블록 9, LP 누적 10664 (경과 301s)
+    [탐색] x={7:200;9:200;11:300}     t -3232.93 → -3197.01 (block), 블록 10
+  [ph1] 루트 RMP -1379.08, 마스터 UB -1373.09 (x={5:300;7:200;9:200}), 블록 10, LP 누적 12104 (경과 345s)
+    [탐색] x={3:300;5:300;7:200}      t -2462.60 → -2421.15 (block), 블록 11
+  [ph1] 루트 RMP -1379.08, 마스터 UB -1373.09 (x={5:300;7:200;9:200}), 블록 11, LP 누적 12900 (경과 401s)
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+  [orcl] x={5:300;7:200;9:200}      V in [-3212.03, -2691.55] (정확값 -3212.03), t0 -3223.09, 목표 -3217.94 (214s, 상한 300s) block, 블록 12, LB -Inf UB -841.55 (경과 649s)
+         α-B&B: 노드 269, 이완 1436s, 평가 231s, 범위 64s (MIP 0, 실패 0), 재확인 0s, ipopt 3, 고정 비율 0.16, 수치 오류 2
+  [ph1] 루트 RMP -1358.53, 마스터 UB -1356.38 (x={5:300;6:200;7:200}), 블록 12, LP 누적 14103 (경과 665s)
+    [탐색] x={5:300;6:200;7:200}      t -3206.38 → -3198.65 (block), 블록 13
+  [ph1] 루트 RMP -1358.53, 마스터 UB -1345.67 (x={5:300;6:200;7:200}), 블록 13, LP 누적 16116 (경과 706s)
+    [탐색] x={3:300;7:200;9:200}      t -3194.36 → -3181.69 (block), 블록 14
+  [ph1] 루트 RMP -1358.53, 마스터 UB -1345.67 (x={5:300;6:200;7:200}), 블록 14, LP 누적 17336 (경과 757s)
+    [탐색] x={6:200;7:200;11:300}     t -3179.65 → -3176.07 (block), 블록 15
+  [ph1] 루트 RMP -1358.53, 마스터 UB -1345.67 (x={5:300;6:200;7:200}), 블록 15, LP 누적 17427 (경과 804s)
+  [orcl] x={5:300;6:200;7:200}      V in [-3180.23, -1772.96] (정확값 -3180.23), t0 -3195.67, 목표 -3190.63 (65s, 상한 300s) block, 블록 16, LB -Inf UB -841.55 (경과 926s)
+         α-B&B: 노드 1, 이완 5s, 평가 1s, 범위 0s (MIP 0, 실패 0), 재확인 0s, ipopt 1, 고정 비율 0.00, 수치 오류 0
+  [ph1] 루트 RMP -1358.53, 마스터 UB -1342.96 (x={5:300;7:200;9:200}), 블록 16, LP 누적 18118 (경과 932s)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+  [orcl] x={5:300;7:200;9:200}      V in [-3185.66, -2868.21] (정확값 -3185.66), t0 -3192.96, 목표 -3187.93 (197s, 상한 300s, 이어 풂) block, 블록 17, LB -Inf UB -1018.21 (경과 1193s)
+         α-B&B: 노드 371, 이완 1567s, 평가 338s, 범위 94s (MIP 0, 실패 0), 재확인 0s, ipopt 3, 고정 비율 0.20, 수치 오류 2
+  [ph1] 루트 RMP -1358.53, 마스터 UB -1331.22 (x={5:300;7:200;9:200}), 블록 17, LP 누적 20191 (경과 1207s)
+    [탐색] x={5:300;7:200;9:200}      t -3181.22 → -3176.57 (block), 블록 18
+  [ph1] 루트 RMP -1356.75, 마스터 UB -1329.71 (x={5:300;6:200;7:200}), 블록 18, LP 누적 24432 (경과 1288s)
+    [탐색] x={6:200;7:200;11:300}     t -3176.07 → -3160.84 (block), 블록 19
+  [ph1] 루트 RMP -1356.75, 마스터 UB -1329.71 (x={5:300;6:200;7:200}), 블록 19, LP 누적 26118 (경과 1362s)
+    [탐색] x={5:400;7:200;9:200}      t -3338.20 → -3285.78 (block), 블록 20
+  [ph1] 루트 RMP -1356.75, 마스터 UB -1329.71 (x={5:300;6:200;7:200}), 블록 20, LP 누적 26486 (경과 1439s)
+    [탐색] x={5:400;6:200;7:200}      t -3280.59 → -3270.09 (block), 블록 21
+  [ph1] 루트 RMP -1356.75, 마스터 UB -1329.71 (x={5:300;6:200;7:200}), 블록 21, LP 누적 29018 (경과 1538s)
+    [탐색] x={7:200;9:200;10:300}     t -3173.14 → -3166.88 (block), 블록 22
+  [ph1] 루트 RMP -1356.75, 마스터 UB -1329.71 (x={5:300;6:200;7:200}), 블록 22, LP 누적 29910 (경과 1612s)
+    [탐색] x={7:200;9:200;11:300}     t -3173.14 → -3164.06 (block), 블록 23
+  [ph1] 루트 RMP -1356.39, 마스터 UB -1329.71 (x={5:300;6:200;7:200}), 블록 23, LP 누적 31204 (경과 1696s)
+  [orcl] x={5:300;6:200;7:200}      V in [-3140.80, -1938.18] (정확값 -3140.80), t0 -3179.71, 목표 -3174.73 (65s, 상한 300s, 이어 풂) block, 블록 24, LB -Inf UB -1018.21 (경과 1832s)
+         α-B&B: 노드 12, 이완 17s, 평가 9s, 범위 3s (MIP 0, 실패 0), 재확인 0s, ipopt 1, 고정 비율 0.07, 수치 오류 0
+  [ph1] 루트 RMP -1356.39, 마스터 UB -1327.22 (x={3:300;7:200;9:200}), 블록 24, LP 누적 31924 (경과 1839s)
+  [orcl] x={3:300;7:200;9:200}      V in [-3181.63, -2852.89] (정확값 -3181.63), t0 -3177.22, 목표 -3172.24 (300s, 상한 300s) none, 블록 24, LB -Inf UB -1018.21 (경과 2177s)
+         α-B&B: 노드 541, 이완 2433s, 평가 465s, 범위 156s (MIP 0, 실패 0), 재확인 0s, ipopt 5, 고정 비율 0.19, 수치 오류 5
+  [ph1] 결론 없음 → 같은 점 이어 풂 (누적 301s / 900s)
+  [1 단계 끝] 2177s, belief 24, UB -1018.21 (v16: 끝난 까닭 총량 몫, 총량 몫 2160s)
+  [node   1] root                               깊이 0: RMP -1356.39, LB -Inf, 분수, 열린 0, 주차 0, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 24, MILP 0 (경과 2218s)
+      [sb] o4 (0.638): 열림 -1317.23, 닫힘 -1344.08, 점수 482
+      [sb] o7 (0.362): 열림 -1343.21, 닫힘 -1331.09, 점수 333
+      [sb] o1 (0.638): 열림 -1332.91, 닫힘 -1342.79, 점수 319
+  [node   2] root o4=0                          깊이 1: RMP -1344.13, LB -Inf, 분수, 열린 1, 주차 0, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 24, MILP 0 (경과 2538s)
+      [sb] o6 (0.534): 열림 -1313.46, 닫힘 -1343.21, 점수 28.5
+      [sb] o1 (0.658): 열림 -1327.22, 닫힘 -1341.25, 점수 48.8
+      [sb] o3 (0.342): 열림 -1341.22, 닫힘 -1338.42, 점수 16.7
+    [탐색] x={7:200;8:200;11:300}     t -3135.21 → -3128.78 (block), 블록 25
+    [탐색] x={7:200;8:200;10:300}     t -3128.21 → -3122.04 (block), 블록 26
+  [node   3] root o4=0 o1=0                     깊이 2: RMP -1341.25, LB -Inf, 분수, 열린 2, 주차 0, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 26, MILP 0 (경과 2875s)
+      [sb] o6 (0.717): 열림 -1312.83, 닫힘 -1328.98, 점수 349
+      [sb] o7 (0.283): 열림 -1328.98, 닫힘 -1319.55, 점수 266
+      [sb] o3 (0.945): 열림 -1341.22, 닫힘 -1326.19, 점수 0.422
+    [탐색] x={4:300;11:300}           t -2750.34 → -2704.17 (block), 블록 27
+    [탐색] x={5:300;9:200;12:200}     t -3113.80 → -3106.21 (block), 블록 28
+    [α 재사용] x={5:400;7:200;9:200}      t -3277.73 → -3262.40 (oracle α 3), 블록 29
+    [탐색] x={7:200;9:200;10:300}     t -3166.88 → -3120.15 (block), 블록 30
+    [탐색] x={7:200;9:200;11:300}     t -3164.06 → -3129.57 (block), 블록 31
+    [탐색] x={7:200;9:200;10:300}     t -3118.36 → -3109.64 (block), 블록 32
+    [탐색] x={5:300;9:300}            t -2765.07 → -2759.97 (block), 블록 33
+    [탐색] x={7:200;10:300;12:200}    t -3077.00 → -3049.15 (block), 블록 34
+    [탐색] x={5:400;7:200;9:200}      t -3258.37 → -3255.05 (block), 블록 35
+  [node   4] root o4=0 o1=0 o6=0                깊이 3: RMP -1328.98, LB -Inf, 분수, 열린 3, 주차 0, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 35, MILP 0 (경과 3889s)
+  [node   5] root o4=0 o1=0 o6=0 x8=1           깊이 4: RMP -1326.57, LB -1326.57, 정수, 열린 4, 주차 0, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 35, MILP 2 (경과 3935s)
+    [탐색] x={9:200;10:300;12:200}    t -3084.99 → -3076.36 (block), 블록 36
+    [탐색] x={9:200;11:300;12:200}    t -3090.19 → -3086.10 (block), 블록 37
+    [탐색] x={4:200;7:200;11:300}     t -3061.78 → -3048.28 (block), 블록 38
+    [탐색] x={7:200;9:300;11:300}     t -3220.95 → -3185.47 (block), 블록 39
+    [탐색] x={7:200;9:200;11:300}     t -3129.57 → -3123.13 (block), 블록 40
+    [탐색] x={9:200;11:300;12:200}    t -3082.52 → -3078.79 (block), 블록 41
+    [탐색] x={9:300;10:300}           t -2702.74 → -2684.82 (block), 블록 42
+  [node   6] root o4=0 o1=0 o6=0 x8=0           깊이 4: RMP -1280.74, LB -1316.24, 분수, 열린 3, 주차 1, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 42, MILP 6 (경과 5248s)
+  [node   7] root o4=0 o1=1                     깊이 2: RMP -1327.22, LB -1327.23, 정수, 열린 2, 주차 2, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 42, MILP 13 (경과 5567s)
+    [탐색] x={5:300;6:200;9:200}      t -3137.05 → -3121.19 (block), 블록 43
+    [탐색] x={5:400;6:200;9:200}      t -3231.18 → -3220.46 (block), 블록 44
+    [탐색] x={3:300;6:200;7:200}      t -3133.11 → -3126.08 (block), 블록 45
+  [node   8] root o4=1                          깊이 1: RMP -1307.39, LB -1308.36, 분수, 열린 1, 주차 3, LB* -Inf UB -1018.21, 마스터 inc -1327.22 (PT -1328.55), 블록 45, MILP 17 (경과 6759s)
+  [루트 정확 CG, 마감] 하한 -10000071.27, RMP -1353.64, UB -1018.21, 간격 982025.607%, 주차 기준 PT -1328.55 (650s, 정확 반복 1)
+┌ Warning: The addition operator has been used on JuMP expressions a large number of times. This warning is safe to ignore but may indicate that model generation is slower than necessary. For performance reasons, you should not add expressions in a loop. Instead of x += y, use add_to_expression!(x,y) to modify x in place. If y is a single variable, you may also use add_to_expression!(x, coef, y) for x += coef*y.
+└ @ JuMP C:\Users\user\.julia\packages\JuMP\i68GU\src\operators.jl:282
+┌ Warning: The addition operator has been used on JuMP expressions a large number of times. This warning is safe to ignore but may indicate that model generation is slower than necessary. For performance reasons, you should not add expressions in a loop. Instead of x += y, use add_to_expression!(x,y) to modify x in place. If y is a single variable, you may also use add_to_expression!(x, coef, y) for x += coef*y.
+└ @ JuMP C:\Users\user\.julia\packages\JuMP\i68GU\src\operators.jl:282
+┌ Warning: The addition operator has been used on JuMP expressions a large number of times. This warning is safe to ignore but may indicate that model generation is slower than necessary. For performance reasons, you should not add expressions in a loop. Instead of x += y, use add_to_expression!(x,y) to modify x in place. If y is a single variable, you may also use add_to_expression!(x, coef, y) for x += coef*y.
+└ @ JuMP C:\Users\user\.julia\packages\JuMP\i68GU\src\operators.jl:282
+┌ Warning: The addition operator has been used on JuMP expressions a large number of times. This warning is safe to ignore but may indicate that model generation is slower than necessary. For performance reasons, you should not add expressions in a loop. Instead of x += y, use add_to_expression!(x,y) to modify x in place. If y is a single variable, you may also use add_to_expression!(x, coef, y) for x += coef*y.
+└ @ JuMP C:\Users\user\.julia\packages\JuMP\i68GU\src\operators.jl:282
+┌ Warning: The addition operator has been used on JuMP expressions a large number of times. This warning is safe to ignore but may indicate that model generation is slower than necessary. For performance reasons, you should not add expressions in a loop. Instead of x += y, use add_to_expression!(x,y) to modify x in place. If y is a single variable, you may also use add_to_expression!(x, coef, y) for x += coef*y.
+└ @ JuMP C:\Users\user\.julia\packages\JuMP\i68GU\src\operators.jl:282
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 28 개 × 시나리오 20 × worker 11)
+RESULT ccgbp g=11 status=TimeLimit x={5:300;7:200;9:200} LB=-10000071.2732 UB=-1018.2070 gap=982025.607% beliefs=45 노드 8 (가지침 0, 정확 4, 정수 2, 남은 1, 주차 4, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=7409.0 (1 단계 2177s)
+  시간: oracle 5 번 841s, 탐색 165 번 1581s, 블록 LP 155471 번 2256s, 가격 MILP 22 번 718s (노드 57435), RMP 2340 번 157s (crossover 재시도 17), 생성기 구성 1612s; 서로 다른 점 8184 / 8464
+  v12: 주차 4 번, 다시 엶 0 번, 마스터 incumbent oracle 0 번, 엄격 정확 CG 0 번, 후보점 46
+  v13: α 재사용 위반 1 번 (정확 평가 82 번 28s), α 풀 5
+  v14: 1 단계 상한 300s, 마감 루트 CG 돌림, 2 단계 마감 TL (하한 있음)
+  열: RMP 에 들어간 열 (블록 합) 14623, 서로 다른 열 3428, 번호를 붙인 점 8451 / |X| 8464
+  v17: tabu 켬, 라운드 153 (열 찾음 69), 넣은 열 273, LP 13221 번, 133s; 정확 MILP 가 넣은 열 22 개의 지지점 최소 해밍 거리 3:1 4:1 6:20
