@@ -1,0 +1,127 @@
+zs_vf_lab: net sioux_falls seed 42 S 20 γ 3 x {43,52,72} w 15.5654 n_h 76 m 122 ny 77, RLT 0, CUTOFF 21.44, TLIM 300, 스레드 16, GRB Tuple{String, Float64}[]
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter NonConvex to value 2
+Set parameter MIPGap to value 0.0001
+Set parameter TimeLimit to value 300
+Set parameter Threads to value 16
+Set parameter Cutoff to value 21.44
+Set parameter NonConvex to value 2
+Set parameter Threads to value 16
+Set parameter MIPGap to value 0.0001
+Set parameter Cutoff to value 21.44
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 26.04.1 LTS")
+
+CPU model: AMD Ryzen 9 9950X 16-Core Processor, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 16 physical cores, 32 logical processors, using up to 16 threads
+
+Non-default parameters:
+Cutoff  21.44
+TimeLimit  300
+NonConvex  2
+Threads  16
+
+Optimize a model with 4224 rows, 4237 columns and 20148 nonzeros (Max)
+Model fingerprint: 0x16529f1c
+Model has 20 linear objective coefficients
+Model has 40 quadratic constraints
+Coefficient statistics:
+  Matrix range     [1e-01, 4e+01]
+  QMatrix range    [1e+00, 1e+00]
+  QLMatrix range   [1e+00, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e-01, 3e+01]
+  RHS range        [5e-02, 4e+01]
+
+Presolve removed 830 rows and 600 columns
+
+Continuous model is non-convex -- solving as a MIP
+
+
+Presolve removed 551 rows and 620 columns
+Presolve time: 0.01s
+Presolved: 3794 rows, 3639 columns, 14207 nonzeros
+Presolved model has 40 bilinear constraint(s)
+Variable types: 3639 continuous, 0 integer (0 binary)
+
+Root relaxation: objective 2.453887e+01, 1893 iterations, 0.03 seconds (0.06 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   24.53887    0   14          -   24.53887      -     -    1s
+     0     0   24.53887    0   14          -   24.53887      -     -    1s
+     0     0   24.53887    0   17          -   24.53887      -     -    1s
+     0     0   24.53887    0   18          -   24.53887      -     -    1s
+     0     0   24.53887    0   17          -   24.53887      -     -    1s
+     0     0   24.53887    0   17          -   24.53887      -     -    1s
+     0     0   24.53887    0   17          -   24.53887      -     -    1s
+     0     0   24.53887    0   17          -   24.53887      -     -    1s
+     0     0   24.53887    0   17          -   24.53887      -     -    1s
+     0     2   24.53887    0   17          -   24.53887      -     -    4s
+   597   379   23.41141   16   21          -   23.70092      -   113    5s
+  2325  1874   22.59955   53    0          -   23.54484      -  92.4   11s
+  2332  1878   22.00010   53    0          -   23.54484      -  92.1   21s
+  8081  4825   21.76914  103   20          -   23.42778      -  78.0   25s
+ 13426  9000   22.13207   87   26          -   23.33276      -  73.0   30s
+ 14617 10333   22.11760   90   30          -   23.30414      -  71.8   35s
+ 18887 14271   22.25599   92   28          -   23.28991      -  69.9   40s
+ 24990 19473   22.60556   45   12          -   23.23230      -  68.3   45s
+ 30136 23943   22.40286   77   21          -   23.21706      -  66.8   50s
+ 34823 28107   22.31044   81   17          -   23.18280      -  67.1   55s
+ 40555 32808   22.58865   48   15          -   23.16057      -  66.6   60s
+ 46723 38314   22.17359   94   29          -   23.15012      -  65.7   65s
+ 53097 43616   22.49020   86   31          -   23.11475      -  65.9   71s
+ 58020 47896   21.89382  109   23          -   23.10051      -  66.0   75s
+ 64203 53651   22.28881   68   21          -   23.07587      -  66.8   80s
+ 71102 58594   22.50372   52   15          -   23.06548      -  66.7   85s
+ 75898 63036   22.20707   77   17          -   23.05673      -  66.9   90s
+ 82352 68411   22.41324   62   24          -   23.05249      -  67.0   96s
+ 87824 72660     cutoff  109               -   23.04704      -  66.7  100s
+ 94375 77609   22.32419   76   22          -   23.03457      -  66.8  105s
+ 98421 81775 infeasible  125               -   23.02640      -  67.3  110s
+ 100414 81790   22.02680   72   19          -   23.02175      -  67.2  156s
+ 102052 84425   22.11657  107   24          -   23.02000      -  67.4  161s
+ 107188 88975   21.59261   82   19          -   23.02000      -  67.9  166s
+ 112272 93044   22.00675  106   24          -   23.01305      -  67.8  170s
+ 117659 97317   22.13095   98   22          -   23.00254      -  67.4  175s
+ 123971 102674     cutoff  141               -   22.99562      -  67.5  180s
+ 128944 107027   22.22173   71   28          -   22.98986      -  68.0  185s
+ 134532 111136   22.62605   64   20          -   22.98626      -  67.9  190s
+ 140925 116612   22.15092   88   19          -   22.97819      -  68.1  196s
+ 146214 121329   21.75747  111   18          -   22.97610      -  68.0  201s
+ 151281 125179   21.76470   56   16          -   22.97384      -  68.0  206s
+ 156589 129326 infeasible  121               -   22.96828      -  68.1  210s
+ 163489 134948   22.14060   77   22          -   22.96817      -  68.2  215s
+ 167923 138964   21.52163  101   26          -   22.96128      -  68.5  220s
+ 173206 143463   21.98938   98   21          -   22.95904      -  68.4  225s
+ 179901 148506   22.19907   84   15          -   22.95754      -  68.6  231s
+ 184385 152019   22.37389   68   18          -   22.95754      -  68.8  235s
+ 189118 156047   22.23079   76   19          -   22.94877      -  69.0  240s
+ 194545 160603   21.81505   73   26          -   22.94588      -  69.3  245s
+ 201329 165968   21.79128   99   22          -   22.94421      -  69.5  251s
+ 205769 170295   21.84462   88   22          -   22.94202      -  69.7  255s
+ 211607 174799     cutoff   79               -   22.93820      -  69.5  260s
+ 217872 179993   22.61847   59   19          -   22.93478      -  69.6  265s
+ 222772 183588   22.19690   67   19          -   22.93153      -  69.7  270s
+ 228740 188592   21.92210  119   23          -   22.92945      -  69.9  275s
+ 233830 193283   22.04248   99   24          -   22.92697      -  69.9  280s
+ 238638 196991   21.93652  138   24          -   22.92525      -  70.0  285s
+ 245335 202365   22.50813   60   22          -   22.92137      -  70.2  290s
+ 253640 209178   22.50634   58   20          -   22.91854      -  70.3  295s
+ 260724 214554   22.31680   63   21          -   22.91576      -  70.5  300s
+
+Cutting planes:
+  RLT: 12
+
+Explored 262301 nodes (18507958 simplex iterations) in 300.02 seconds (229.16 work units)
+Thread count was 16 (of 32 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 2.291472814790e+01, gap -
+
+User-callback calls 23447, time in user-callback 0.05 sec
+RESULT zs_vf net=sioux_falls seed=42 S=20 γ=3 x={43,52,72} RLT=0 CUTOFF=21.44 status=TIME_LIMIT 해=NaN 상한=22.914728 gap=NaN time=300.0 nodes=262301 곱 40
