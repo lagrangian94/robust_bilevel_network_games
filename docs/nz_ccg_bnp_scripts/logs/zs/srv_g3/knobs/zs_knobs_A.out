@@ -1,0 +1,10 @@
+시작 A 12:42
+== A_1_plain (plain|) EXIT 0 12:47
+RESULT knobs MODE=plain KW= V in [21.166005, 22.358236] 노드 787 root_UB 23.104636 t_relax 3687 t_eval 207 ipopt 5 304.4 s
+== A_2_dr (dr|range_lp=false,range_mip=false) EXIT 0 12:52
+RESULT knobs MODE=dr KW=range_lp=false,range_mip=false V in [21.057586, 22.499585] 노드 595 root_UB 23.104659 t_relax 2733 t_eval 181 ipopt 5 306.4 s
+== A_3_plain (plain|branch_score=:weighted) EXIT 0 12:57
+RESULT knobs MODE=plain KW=branch_score=:weighted V in [21.824313, 22.324724] 노드 833 root_UB 23.104636 t_relax 3021 t_eval 220 ipopt 5 302.3 s
+== A_4_plain (plain|branch_point=:alphahat) EXIT 0 13:03
+RESULT knobs MODE=plain KW=branch_point=:alphahat V in [19.351470, 22.324295] 노드 996 root_UB 23.104636 t_relax 3693 t_eval 216 ipopt 5 302.8 s
+QUEUE DONE 13:03
