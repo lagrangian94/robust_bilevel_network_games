@@ -1,0 +1,23 @@
+  [HUCAP] 거점 8: hᵁ 300 → 200
+  [HUCAP] 거점 9: hᵁ 300 → 200
+  [HUCAP] 거점 13: hᵁ 300 → 200
+--- oracle 재현 g=14 S=3 x={8:200;9:200;13:200} λᵁ=10000 목표 -2998.0 gap 8.4e-04 상한 150s, 스레드 3, 추가 인자 (dd = true, resp = true)
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+    [nz-α-B&B-dr] t=  70.8s nodes=  798 open=   71 LB=-2999.999998 UB=-2875.124588 gap=4.163e-02
+    [nz-α-B&B-dr] t= 131.1s nodes= 1647 open=   90 LB=-2999.999998 UB=-2954.511157 gap=1.516e-02
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 28 개 × 시나리오 3 × worker 2)
+RESULT g=14 S=3 x={8:200;9:200;13:200} V in [-3000.0000, -2968.2886] (159s) 노드 2095, 이완 46s, 평가 22s, 범위 157s (MIP 17, 실패 0), 재확인 1s, ipopt 31, 고정 비율 0.17, 수치 오류 0, 루트 UB -2180.7354
+DD 선별 (패치): (nodes = 224, mips = 17, empty = 0, cut = 17, skip = 216, pruned_after = 17, t_lp = 70.4, n_lp = 33088, t_mip = 2.9, rechk = 0, rechk_inf = 0, objstop = 0, face_hit = 8493, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+느린 노드 (상위 10): NTuple{4, Float64}[]
+전선 저장: orep_front_g14_S3_s3_tprune.jls (열린 노드 98)
+전선: 열린 노드 98, 상한 ≤ 목표 0 (0%), 상한 범위 [-2991.27, -2968.29], 목표 -2998.00, incumbent -3000.00

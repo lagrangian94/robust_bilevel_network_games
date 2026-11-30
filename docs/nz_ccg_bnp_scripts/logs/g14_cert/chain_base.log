@@ -1,0 +1,65 @@
+--- oracle 토막 g=14 S=20 x={8:200;9:200;13:200} 목표 -2834.5412 gap 8.38e-04 토막 900s × 4, 스레드 12, 인자 (dd = true, resp = true), 시작 누적 0s
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+    [nz-α-B&B-dr] t= 131.0s nodes=  149 open=   51 LB=-2925.680021 UB=-1901.831484 gap=3.500e-01
+    [nz-α-B&B-dr] t= 251.6s nodes=  344 open=  106 LB=-2925.680021 UB=-2082.781348 gap=2.881e-01
+    [nz-α-B&B-dr] t= 371.7s nodes=  491 open=  147 LB=-2925.680021 UB=-2116.297182 gap=2.766e-01
+    [nz-α-B&B-dr] t= 491.7s nodes=  696 open=  180 LB=-2924.665172 UB=-2265.251450 gap=2.255e-01
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 611.7s nodes=  905 open=  235 LB=-2864.005352 UB=-2335.308693 gap=1.846e-01
+    [nz-α-B&B-dr] t= 731.9s nodes= 1154 open=  296 LB=-2844.869993 UB=-2385.050312 gap=1.616e-01
+    [nz-α-B&B-dr] t= 852.1s nodes= 1387 open=  329 LB=-2844.869993 UB=-2430.065221 gap=1.458e-01
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+CHUNK 1 누적 905s 노드 1506 (이번 1506) V in [-2844.8700, -2452.2005] 열린 377 (상한 ≤ 목표 0, (문턱 -2842.49, 목표] 0) 이완 7304s 평가 1446s 범위 572s MIP 139 수치 오류 17 gc 12.9s DD (nodes = 89, mips = 139, empty = 0, cut = 24, skip = 0, pruned_after = 5, t_lp = 170.9, n_lp = 78543, t_mip = 7.2, rechk = 0, rechk_inf = 0, objstop = 13, face_hit = 5856, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 124.9s nodes=  265 open=  441 LB=-2844.869993 UB=-2490.730051 gap=1.245e-01
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 245.0s nodes=  529 open=  507 LB=-2844.869993 UB=-2514.669037 gap=1.161e-01
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 365.2s nodes=  801 open=  589 LB=-2844.869993 UB=-2537.014881 gap=1.082e-01
+    [nz-α-B&B-dr] t= 485.3s nodes= 1122 open=  668 LB=-2844.869993 UB=-2558.420488 gap=1.007e-01
+    [nz-α-B&B-dr] t= 605.4s nodes= 1482 open=  764 LB=-2844.869993 UB=-2574.889252 gap=9.490e-02
+    [nz-α-B&B-dr] t= 725.5s nodes= 1882 open=  884 LB=-2844.869993 UB=-2595.015737 gap=8.783e-02
+    [nz-α-B&B-dr] t= 845.6s nodes= 2309 open=  971 LB=-2844.869993 UB=-2610.943832 gap=8.223e-02
+CHUNK 2 누적 1806s 노드 4009 (이번 2503) V in [-2844.8700, -2619.0841] 열린 1016 (상한 ≤ 목표 0, (문턱 -2842.49, 목표] 0) 이완 7250s 평가 1106s 범위 1082s MIP 414 수치 오류 15 gc 12.2s DD (nodes = 284, mips = 414, empty = 0, cut = 59, skip = 751, pruned_after = 4, t_lp = 422.5, n_lp = 198353, t_mip = 19.3, rechk = 0, rechk_inf = 0, objstop = 63, face_hit = 35856, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 124.3s nodes=  284 open= 1069 LB=-2844.869993 UB=-2628.501923 gap=7.606e-02
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 244.4s nodes=  568 open= 1113 LB=-2844.869993 UB=-2636.102747 gap=7.338e-02
+    [nz-α-B&B-dr] t= 364.5s nodes=  909 open= 1182 LB=-2844.869993 UB=-2643.859666 gap=7.066e-02
+    [nz-α-B&B-dr] t= 484.6s nodes= 1323 open= 1278 LB=-2844.869993 UB=-2655.600406 gap=6.653e-02
+    [nz-α-B&B-dr] t= 604.7s nodes= 1747 open= 1352 LB=-2844.869993 UB=-2664.941884 gap=6.325e-02
+    [nz-α-B&B-dr] t= 724.7s nodes= 2207 open= 1476 LB=-2844.869993 UB=-2673.345708 gap=6.029e-02
+    [nz-α-B&B-dr] t= 844.8s nodes= 2692 open= 1585 LB=-2844.869993 UB=-2682.900444 gap=5.693e-02
+CHUNK 3 누적 2706s 노드 6897 (이번 2888) V in [-2844.8700, -2685.5668] 열린 1662 (상한 ≤ 목표 3, (문턱 -2842.49, 목표] 3) 이완 7222s 평가 892s 범위 1284s MIP 350 수치 오류 16 gc 11.3s DD (nodes = 333, mips = 350, empty = 0, cut = 71, skip = 1193, pruned_after = 13, t_lp = 533.2, n_lp = 252600, t_mip = 18.0, rechk = 0, rechk_inf = 0, objstop = 97, face_hit = 29464, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 124.3s nodes=  252 open= 1713 LB=-2844.869993 UB=-2688.827638 gap=5.485e-02
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 244.5s nodes=  529 open= 1760 LB=-2844.869993 UB=-2691.769572 gap=5.382e-02
+    [nz-α-B&B-dr] t= 364.8s nodes=  860 open= 1849 LB=-2844.869993 UB=-2698.981210 gap=5.128e-02
+    [nz-α-B&B-dr] t= 484.8s nodes= 1171 open= 1936 LB=-2839.000000 UB=-2702.709132 gap=4.801e-02
+    [LP] 비유계 보고 → 재시도 결과 OPTIMAL
+    [nz-α-B&B-dr] t= 604.8s nodes= 1508 open= 1999 LB=-2839.000000 UB=-2707.559170 gap=4.630e-02
+    [nz-α-B&B-dr] t= 725.0s nodes= 1859 open= 2092 LB=-2839.000000 UB=-2711.008598 gap=4.508e-02
+    [nz-α-B&B-dr] t= 845.1s nodes= 2339 open= 2232 LB=-2839.000000 UB=-2715.405207 gap=4.353e-02
+CHUNK 4 누적 3607s 노드 9455 (이번 2558) V in [-2839.0000, -2718.6441] 열린 2292 (상한 ≤ 목표 10, (문턱 -2836.62, 목표] 4) 이완 7001s 평가 1341s 범위 1124s MIP 258 수치 오류 18 gc 10.4s DD (nodes = 328, mips = 258, empty = 0, cut = 55, skip = 1148, pruned_after = 5, t_lp = 474.8, n_lp = 230831, t_mip = 11.8, rechk = 0, rechk_inf = 0, objstop = 96, face_hit = 26527, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 28 개 × 시나리오 20 × worker 11)

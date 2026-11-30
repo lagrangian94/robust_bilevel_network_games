@@ -1,0 +1,26 @@
+  [HUCAP] 거점 8: hᵁ 300 → 200
+  [HUCAP] 거점 9: hᵁ 300 → 200
+  [HUCAP] 거점 13: hᵁ 300 → 200
+--- oracle 재현 g=14 S=5 x={8:200;9:200;13:200} λᵁ=10000 목표 nothing gap 1.0e-05 상한 400s, 스레드 3, 추가 인자 (dd = true, resp = true)
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+Academic license 926906 - for non-commercial use only - registered to [가림]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+    [nz-α-B&B-dr] t=  72.3s nodes=  274 open=   73 LB=-2895.122560 UB=-2334.207028 gap=1.937e-01
+    [nz-α-B&B-dr] t= 132.8s nodes=  728 open=  131 LB=-2895.122560 UB=-2575.152870 gap=1.105e-01
+    [nz-α-B&B-dr] t= 193.0s nodes= 1156 open=  171 LB=-2895.122560 UB=-2685.114859 gap=7.254e-02
+    [nz-α-B&B-dr] t= 253.1s nodes= 1569 open=  230 LB=-2895.122560 UB=-2739.601621 gap=5.372e-02
+    [nz-α-B&B-dr] t= 313.3s nodes= 1944 open=  231 LB=-2895.122560 UB=-2772.530165 gap=4.234e-02
+    [nz-α-B&B-dr] t= 373.4s nodes= 2359 open=  244 LB=-2895.122560 UB=-2802.162011 gap=3.211e-02
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 28 개 × 시나리오 5 × worker 2)
+RESULT g=14 S=5 x={8:200;9:200;13:200} V in [-2895.1226, -2815.5388] (409s) 노드 2630, 이완 272s, 평가 45s, 범위 362s (MIP 140, 실패 0), 재확인 2s, ipopt 27, 고정 비율 0.20, 수치 오류 2, 루트 UB -1879.9513
+DD 선별 (패치): (nodes = 372, mips = 140, empty = 0, cut = 92, skip = 176, pruned_after = 41, t_lp = 174.2, n_lp = 80448, t_mip = 13.3, rechk = 0, rechk_inf = 0, objstop = 50, face_hit = 18816, sdchk = 0, sdref = 0, sdviol = 0, sdinf = 0, sdmaxv = -Inf)
+느린 노드 (상위 10): NTuple{4, Float64}[]
+전선 저장: orep_front_g14_S5_s5ref.jls (열린 노드 277)
