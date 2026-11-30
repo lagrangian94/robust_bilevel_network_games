@@ -1,0 +1,42 @@
+시작 bp 시드 1 2 3 4 11-30_05:34
+== zs20_grid5x5_s1_g3 EXIT 0 11-30_05:39
+RESULT ccgbp_zs net=grid5x5 seed=1 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={24;30;33} LB=29.3412 UB=29.4886 gap=0.500% beliefs=32 노드 17 (가지침 9, 정확 9, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 11 (no-good 11, restricted 0, μ 올림 0) time=284.2 (1 단계 213s)
+== zs20_polska_s1_g3 EXIT 0 11-30_05:46
+RESULT ccgbp_zs net=polska seed=1 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={3;23;33} LB=17.3669 UB=17.4542 gap=0.500% beliefs=25 노드 49 (가지침 25, 정확 25, 정수 11, 남은 0, 주차 0, 막힘 0) 안전장치 13 (no-good 13, restricted 0, μ 올림 0) time=419.0 (1 단계 157s)
+== zs20_abilene_s1_g3 EXIT 0 11-30_05:48
+RESULT ccgbp_zs net=abilene seed=1 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={8;15;26} LB=9.7157 UB=9.7645 gap=0.500% beliefs=26 노드 7 (가지침 4, 정확 4, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 9 (no-good 9, restricted 0, μ 올림 0) time=121.2 (1 단계 100s)
+== zs20_nobel_us_s1_g3 EXIT 0 11-30_06:48
+RESULT ccgbp_zs net=nobel_us seed=1 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=TimeLimit x={7;9;22} LB=11.7152 UB=11.9137 gap=1.667% beliefs=50 노드 51 (가지침 13, 정확 27, 정수 11, 남은 0, 주차 12, 막힘 0) 안전장치 27 (no-good 27, restricted 0, μ 올림 0) time=3600.1 (1 단계 1178s)
+/home/swkim/rbng_runs/srv_zs_g3_s20_seeds_queue.sh: line 32: 1064018 Aborted                    (core dumped) ZGAMMA=3 NET=$net ZSEED=$sd S=20 TL=3600 $J -t 12,1 $R/ccgbp_zs_g_srv.jl > $tag.log 2>&1
+== zs20_sioux_falls_s1_g3 EXIT 134 11-30_07:02
+== zs20_grid5x5_s2_g3 EXIT 0 11-30_07:06
+RESULT ccgbp_zs net=grid5x5 seed=2 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={25;32;33} LB=24.6207 UB=24.7444 gap=0.500% beliefs=18 노드 3 (가지침 2, 정확 2, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 10 (no-good 10, restricted 0, μ 올림 0) time=261.9 (1 단계 248s)
+== zs20_polska_s2_g3 EXIT 0 11-30_07:20
+RESULT ccgbp_zs net=polska seed=2 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={3;7;34} LB=17.0058 UB=17.0913 gap=0.500% beliefs=18 노드 23 (가지침 12, 정확 12, 정수 5, 남은 0, 주차 0, 막힘 0) 안전장치 3 (no-good 3, restricted 0, μ 올림 0) time=819.4 (1 단계 722s)
+== zs20_abilene_s2_g3 EXIT 0 11-30_08:08
+RESULT ccgbp_zs net=abilene seed=2 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={7;15;28} LB=16.0364 UB=16.1078 gap=0.443% beliefs=51 노드 145 (가지침 53, 정확 74, 정수 43, 남은 19, 주차 0, 막힘 0) 안전장치 19 (no-good 19, restricted 0, μ 올림 0) time=2861.4 (1 단계 974s)
+== zs20_nobel_us_s2_g3 EXIT 0 11-30_09:08
+RESULT ccgbp_zs net=nobel_us seed=2 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=TimeLimit x={6;7;25} LB=14.5849 UB=15.2206 gap=4.177% beliefs=39 노드 71 (가지침 18, 정확 36, 정수 16, 남은 0, 주차 18, 막힘 0) 안전장치 19 (no-good 19, restricted 0, μ 올림 0) time=3600.3 (1 단계 1027s)
+== zs20_sioux_falls_s2_g3 EXIT 0 11-30_09:49
+RESULT ccgbp_zs net=sioux_falls seed=2 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={14;50;73} LB=16.5497 UB=16.6329 gap=0.500% beliefs=33 노드 37 (가지침 19, 정확 20, 정수 10, 남은 0, 주차 0, 막힘 0) 안전장치 14 (no-good 14, restricted 0, μ 올림 0) time=2426.4 (1 단계 694s)
+== zs20_grid5x5_s3_g3 EXIT 0 11-30_09:59
+RESULT ccgbp_zs net=grid5x5 seed=3 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={23;31;37} LB=40.8366 UB=41.0418 gap=0.500% beliefs=39 노드 39 (가지침 20, 정확 20, 정수 8, 남은 0, 주차 0, 막힘 0) 안전장치 14 (no-good 14, restricted 0, μ 올림 0) time=582.1 (1 단계 330s)
+== zs20_polska_s3_g3 EXIT 0 11-30_10:07
+RESULT ccgbp_zs net=polska seed=3 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={14;18;33} LB=22.3560 UB=22.4684 gap=0.500% beliefs=41 노드 25 (가지침 13, 정확 13, 정수 3, 남은 0, 주차 0, 막힘 0) 안전장치 14 (no-good 14, restricted 0, μ 올림 0) time=486.9 (1 단계 156s)
+== zs20_abilene_s3_g3 EXIT 0 11-30_11:08
+RESULT ccgbp_zs net=abilene seed=3 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=TimeLimit x={8;19;26} LB=11.6218 UB=11.6973 gap=0.645% beliefs=20 노드 17 (가지침 8, 정확 9, 정수 3, 남은 0, 주차 1, 막힘 0) 안전장치 8 (no-good 8, restricted 0, μ 올림 0) time=3600.4 (1 단계 955s)
+== zs20_nobel_us_s3_g3 EXIT 0 11-30_11:22
+RESULT ccgbp_zs net=nobel_us seed=3 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={20;22;33} LB=13.4834 UB=13.5511 gap=0.500% beliefs=39 노드 41 (가지침 21, 정확 21, 정수 10, 남은 0, 주차 0, 막힘 0) 안전장치 20 (no-good 20, restricted 0, μ 올림 0) time=857.0 (1 단계 615s)
+== zs20_sioux_falls_s3_g3 EXIT 0 11-30_12:06
+RESULT ccgbp_zs net=sioux_falls seed=3 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={43;50;73} LB=19.7821 UB=19.8815 gap=0.500% beliefs=28 노드 51 (가지침 26, 정확 26, 정수 10, 남은 0, 주차 0, 막힘 0) 안전장치 11 (no-good 11, restricted 0, μ 올림 0) time=2605.7 (1 단계 440s)
+== zs20_grid5x5_s4_g3 EXIT 0 11-30_12:15
+RESULT ccgbp_zs net=grid5x5 seed=4 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={29;30;33} LB=41.0850 UB=41.2914 gap=0.500% beliefs=43 노드 57 (가지침 29, 정확 29, 정수 12, 남은 0, 주차 0, 막힘 0) 안전장치 26 (no-good 26, restricted 0, μ 올림 0) time=581.9 (1 단계 263s)
+== zs20_polska_s4_g3 EXIT 0 11-30_12:24
+RESULT ccgbp_zs net=polska seed=4 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={3;13;34} LB=20.7186 UB=20.8227 gap=0.500% beliefs=28 노드 13 (가지침 7, 정확 7, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 13 (no-good 13, restricted 0, μ 올림 0) time=516.8 (1 단계 417s)
+== zs20_abilene_s4_g3 EXIT 0 11-30_13:10
+RESULT ccgbp_zs net=abilene seed=4 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={11;23;27} LB=15.8934 UB=15.9732 gap=0.500% beliefs=21 노드 8 (가지침 4, 정확 5, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 6 (no-good 6, restricted 0, μ 올림 0) time=2758.9 (1 단계 1033s)
+== zs20_nobel_us_s4_g3 EXIT 0 11-30_13:20
+RESULT ccgbp_zs net=nobel_us seed=4 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={22;25;27} LB=15.7880 UB=15.8673 gap=0.500% beliefs=39 노드 35 (가지침 18, 정확 18, 정수 6, 남은 0, 주차 0, 막힘 0) 안전장치 22 (no-good 22, restricted 0, μ 올림 0) time=541.5 (1 단계 302s)
+== zs20_sioux_falls_s4_g3 EXIT 0 11-30_14:11
+RESULT ccgbp_zs net=sioux_falls seed=4 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=TimeLimit x={43;51;72} LB=19.7100 UB=24.1174 gap=18.275% beliefs=30 노드 14 (가지침 0, 정확 0, 정수 0, 남은 15, 주차 0, 막힘 0) 안전장치 14 (no-good 14, restricted 0, μ 올림 0) time=3081.5 (1 단계 864s)
+QUEUE DONE 11-30_14:11

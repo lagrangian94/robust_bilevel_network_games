@@ -1,0 +1,146 @@
+  [zero-sum] net polska, seed 2, S 20, 호 36 (차단 가능 36), γ 3, w 15.0882, ε̂ = ε̃ = 0.30, β 0.40, δ 0.100, λᵁ 1.0e+04, 카디널리티 [(2, 1), (2, 1)]
+  [설정] η 1.0e-04, μ 1.0e+04 (상한 1.0e+04), oracle λᵁ 1.0e+04, μη = 1
+--- ccgbp (기본 판 = v17) | tabu 가격 켬: 시작 3·걸음 5·이웃 10·tabu 길이 5·열 상한 10) | ccgbp v16 (v15 + 1 단계 총량 몫 0.30·TL = 1080s) | ccgbp v15 (v14 + oracle 패치 없음 인자 NamedTuple(), 1 단계 결론 없으면 누적 900s 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 300s (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ 0.75, 나무 몫 0.20, 루트 정확 CG end; HUCAP=false, resp=true; 평가기 κ 단계 (0.0, 1.0e-11, 1.0e-9, 1.0e-7)) | SB_K 3 PH1 true ORCL_TL 900 PSTOP true
+ g=1 coupled r=0.20 S=20, 스레드 12, tol 5.0e-03, μ 1e+04, η 0.0001, NS 10, SEED_ALL false, NTOP 5, CGTOL 1.0e-03
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+Set parameter Username
+Academic license - for non-commercial use only - expires 2027-06-29
+  [시작] t 하한 -0.00 (낙관값 LP 0.5s)
+  [ph1] 루트 RMP 10.47, 마스터 UB 10.47 (x={3;14;34}), 블록 1, LP 누적 129 (경과 10s)
+    [탐색] x={3;14;34}                t 10.47 → 19.45 (block), 블록 2
+  [ph1] 루트 RMP 12.93, 마스터 UB 12.93 (x={3;22;23}), 블록 2, LP 누적 1058 (경과 13s)
+    [탐색] x={3;22;23}                t 12.93 → 18.07 (block), 블록 3
+  [ph1] 루트 RMP 14.42, 마스터 UB 14.75 (x={6;14;23}), 블록 3, LP 누적 2022 (경과 14s)
+    [탐색] x={6;14;23}                t 14.75 → 16.64 (block), 블록 4
+  [ph1] 루트 RMP 14.44, 마스터 UB 15.00 (x={7;28;34}), 블록 4, LP 누적 2789 (경과 15s)
+    [탐색] x={7;28;34}                t 15.00 → 17.21 (block), 블록 5
+  [ph1] 루트 RMP 14.44, 마스터 UB 15.18 (x={3;7;34}), 블록 5, LP 누적 3022 (경과 16s)
+    [탐색] x={3;7;34}                 t 15.18 → 16.46 (safeguard), 블록 7
+  [ph1] 루트 RMP 14.44, 마스터 UB 15.95 (x={6;14;34}), 블록 7, LP 누적 4530 (경과 18s)
+    [탐색] x={6;14;34}                t 15.95 → 16.96 (safeguard), 블록 9
+  [ph1] 루트 RMP 14.44, 마스터 UB 16.35 (x={3;6;23}), 블록 9, LP 누적 4728 (경과 19s)
+    [탐색] x={3;6;23}                 t 16.35 → 17.02 (block), 블록 10
+  [ph1] 루트 RMP 14.44, 마스터 UB 15.95 (x={7;25;34}), 블록 10, LP 누적 5819 (경과 20s)
+    [탐색] x={7;25;34}                t 15.95 → 18.28 (block), 블록 11
+  [ph1] 루트 RMP 14.44, 마스터 UB 16.46 (x={3;7;34}), 블록 11, LP 누적 7069 (경과 22s)
+    [탐색] x={3;7;28}                 t 16.59 → 17.99 (block), 블록 12
+  [ph1] 루트 RMP 14.45, 마스터 UB 16.46 (x={3;7;34}), 블록 12, LP 누적 7694 (경과 23s)
+    [탐색] x={3;6;23}                 t 17.02 → 17.34 (block), 블록 13
+  [ph1] 루트 RMP 14.45, 마스터 UB 16.46 (x={3;7;34}), 블록 13, LP 누적 9559 (경과 25s)
+    [탐색] x={6;14;34}                t 16.96 → 16.99 (block), 블록 14
+  [ph1] 루트 RMP 14.58, 마스터 UB 16.46 (x={3;7;34}), 블록 14, LP 누적 11911 (경과 28s)
+    [탐색] x={3;28;34}                t 17.15 → 17.21 (block), 블록 15
+  [ph1] 루트 RMP 14.58, 마스터 UB 16.46 (x={3;7;34}), 블록 15, LP 누적 13188 (경과 30s)
+    [탐색] x={3;6;14}                 t 17.29 → 17.51 (block), 블록 16
+  [ph1] 루트 RMP 14.58, 마스터 UB 16.46 (x={3;7;34}), 블록 16, LP 누적 13447 (경과 32s)
+    [탐색] x={7;28;34}                t 17.31 → 17.75 (block), 블록 17
+  [ph1] 루트 RMP 14.58, 마스터 UB 16.46 (x={3;7;34}), 블록 17, LP 누적 15967 (경과 35s)
+    [탐색] x={7;18;34}                t 17.54 → 18.49 (block), 블록 18
+  [ph1] 루트 RMP 14.58, 마스터 UB 16.46 (x={3;7;34}), 블록 18, LP 누적 17442 (경과 38s)
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+  [orcl] x={3;7;34}                 V in [16.87, 17.22] (정확값 16.87), t0 16.46, 목표 16.52 (69s, 상한 300s) safeguard, 블록 20, LB -Inf UB 17.22 (경과 111s)
+         α-B&B: 노드 233, 이완 163s, 평가 7s, 범위 0s (MIP 0, 실패 0), 재확인 0s, ipopt 1, 고정 비율 NaN, 수치 오류 0
+  [ph1] 루트 RMP 14.58, 마스터 UB 16.87 (x={3;7;34}), 블록 20, LP 누적 18364 (경과 113s)
+    [탐색] x={3;7;34}                 t 16.87 → 17.03 (block), 블록 21
+  [ph1] 루트 RMP 14.58, 마스터 UB 17.03 (x={3;7;34}), 블록 21, LP 누적 18598 (경과 113s)
+  [orcl] x={3;7;34}                 V in [16.87, 17.10] (정확값 16.87), t0 17.03, 목표 17.09 (301s, 상한 300s) none, 블록 21, LB -Inf UB 17.10 (경과 418s)
+         α-B&B: 노드 2384, 이완 2920s, 평가 25s, 범위 0s (MIP 0, 실패 0), 재확인 0s, ipopt 5, 고정 비율 NaN, 수치 오류 0
+  [ph1] 결론 없음 → 같은 점 이어 풂 (누적 372s / 900s)
+  [ph1] 루트 RMP 14.58, 마스터 UB 17.03 (x={3;7;34}), 블록 21, LP 누적 18728 (경과 418s)
+  [orcl] x={3;7;34}                 V in [16.98, 17.09] (정확값 16.98), t0 17.03, 목표 17.09 (301s, 상한 300s) none, 블록 21, LB -Inf UB 17.09 (경과 722s)
+         α-B&B: 노드 2429, 이완 2919s, 평가 25s, 범위 0s (MIP 0, 실패 0), 재확인 0s, ipopt 5, 고정 비율 NaN, 수치 오류 0
+  [1 단계 끝] 722s, belief 18, UB 17.09 (v16: 끝난 까닭 인증, 총량 몫 1080s)
+  [node   1] root                               깊이 0: RMP 14.58, LB -Inf, 분수, 열린 0, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 723s)
+      [sb] o23 (0.573): 열림 15.50, 닫힘 15.41, 점수 0.765
+      [sb] o6 (0.573): 열림 14.97, 닫힘 15.34, 점수 0.294
+      [sb] o34 (0.396): 열림 15.70, 닫힘 15.30, 점수 0.802
+  [node   2] root o34=0                         깊이 1: RMP 15.30, LB -Inf, 분수, 열린 1, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 741s)
+      [sb] o23 (0.599): 열림 15.91, 닫힘 16.26, 점수 0.597
+      [sb] o14 (0.679): 열림 16.07, 닫힘 16.48, 점수 0.915
+      [sb] o3 (0.299): 열림 16.30, 닫힘 15.61, 점수 0.321
+  [node   3] root o34=1                         깊이 1: RMP 15.70, LB -Inf, 분수, 열린 2, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 763s)
+      [sb] o28 (0.451): 열림 15.93, 닫힘 15.98, 점수 0.0627
+      [sb] o3 (0.312): 열림 17.03, 닫힘 15.99, 점수 0.384
+      [sb] o7 (0.763): 열림 15.80, 닫힘 16.03, 점수 0.0335
+  [node   4] root o34=1 o3=0                    깊이 2: RMP 15.99, LB -Inf, 분수, 열린 3, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 772s)
+      [sb] o23 (0.442): 열림 16.86, 닫힘 16.18, 점수 0.16
+      [sb] o14 (0.336): 열림 16.33, 닫힘 16.52, 점수 0.177
+      [sb] o6 (0.672): 열림 16.22, 닫힘 16.47, 점수 0.109
+  [node   5] root o34=0 o14=1                   깊이 2: RMP 16.07, LB -Inf, 분수, 열린 4, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 781s)
+      [sb] o23 (0.532): 열림 17.57, 닫힘 16.89, 점수 1.24
+      [sb] o3 (0.282): 열림 17.54, 닫힘 16.15, 점수 0.117
+      [sb] o6 (0.814): 열림 16.09, 닫힘 18.24, 점수 0.0501
+  [node   6] root o34=1 o3=0 o14=1              깊이 3: RMP 16.33, LB -Inf, 분수, 열린 5, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 787s)
+      [sb] o6 (0.725): 열림 17.03, 닫힘 16.95, 점수 0.444
+      [sb] o28 (0.275): 열림 18.10, 닫힘 16.75, 점수 0.754
+  [node   7] root o34=0 o14=0                   깊이 2: RMP 16.48, LB -Inf, 분수, 열린 6, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 790s)
+      [sb] o6 (0.522): 열림 16.80, 닫힘 17.43, 점수 0.303
+      [sb] o23 (0.522): 열림 16.67, 닫힘 17.24, 점수 0.144
+      [sb] o7 (0.343): 열림 17.43, 닫힘 16.57, 점수 0.0829
+  [node   8] root o34=1 o3=0 o14=0              깊이 3: RMP 16.52, LB -Inf, 분수, 열린 7, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 799s)
+      [sb] o23 (0.673): 열림 17.02, 닫힘 17.13, 점수 0.301
+      [sb] o6 (0.673): 열림 16.65, 닫힘 17.13, 점수 0.0754
+      [sb] o25 (0.327): 열림 17.74, 닫힘 16.65, 점수 0.151
+  [node   9] root o34=1 o3=0 o14=1 o28=0        깊이 4: RMP 16.75, LB -Inf, 분수, 열린 8, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 801s)
+      [sb] o6 (0.840): 열림 17.03, 닫힘 17.47, 점수 0.202
+      [sb] o18 (0.160): 열림 19.51, 닫힘 17.03, 점수 0.777
+  [node  10] root o34=0 o14=0 o6=1              깊이 3: RMP 16.80, LB -Inf, 분수, 열린 9, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 801s)
+      [sb] o3 (0.465): 열림 17.11, 닫힘 17.61, 점수 0.252
+      [sb] o33 (0.292): 열림 17.80, 닫힘 17.10, 점수 0.299
+      [sb] o18 (0.243): 열림 17.91, 닫힘 16.81, 점수 0.012
+  [node  11] root o34=0 o14=1 o23=0             깊이 3: RMP 16.89, LB -Inf, 분수, 열린 10, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 0 (경과 807s)
+      [sb] o3 (0.525): 열림 17.54, 닫힘 17.44, 점수 0.362
+      [sb] o7 (0.475): 열림 18.67, 닫힘 17.17, 점수 0.5
+      [sb] o6 (0.948): 열림 16.89, 닫힘 18.58, 점수 0.00694
+  [node  12] root o34=1 o3=0 o14=0 o23=1        깊이 4: RMP 17.02, LB 17.02, 분수, 열린 11, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 2 (경과 814s)
+  [node  13] root o34=1 o3=1                    깊이 2: RMP 17.03, LB 17.03, 정수, 열린 10, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 3 (경과 814s)
+  [node  14] root o34=1 o3=0 o14=1 o28=0 o18=0  깊이 5: RMP 17.03, LB 17.03, 정수, 열린 9, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 5 (경과 814s)
+  [node  15] root o34=0 o14=0 o6=1 o33=0        깊이 4: RMP 17.10, LB 17.10, 분수, 열린 8, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 8 (경과 815s)
+  [node  16] root o34=1 o3=0 o14=0 o23=0        깊이 4: RMP 17.13, LB 17.13, 분수, 열린 7, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 12 (경과 816s)
+  [node  17] root o34=0 o14=1 o23=0 o7=0        깊이 4: RMP 17.17, LB 17.17, 분수, 열린 6, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 15 (경과 817s)
+  [node  18] root o34=0 o14=0 o6=0              깊이 3: RMP 17.43, LB 17.43, 분수, 열린 5, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 17 (경과 818s)
+  [node  19] root o34=0 o14=1 o23=1             깊이 3: RMP 17.57, LB 17.57, 분수, 열린 4, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 19 (경과 818s)
+  [node  20] root o34=0 o14=0 o6=1 o33=1        깊이 4: RMP 17.80, LB 17.67, 분수, 열린 3, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 24 (경과 819s)
+  [node  21] root o34=1 o3=0 o14=1 o28=1        깊이 4: RMP 18.10, LB 18.10, 정수, 열린 2, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 25 (경과 819s)
+  [node  22] root o34=0 o14=1 o23=0 o7=1        깊이 4: RMP 18.67, LB 18.67, 정수, 열린 1, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 30 (경과 819s)
+  [node  23] root o34=1 o3=0 o14=1 o28=0 o18=1  깊이 5: RMP 19.51, LB 19.51, 정수, 열린 0, 주차 0, LB* -Inf UB 17.09, 마스터 inc 17.03 (PT Inf), 블록 21, MILP 31 (경과 819s)
+RESULT ccgbp_zs net=polska seed=2 gamma=3 eps=0.30 beta=0.40 delta=0.100 lamU=1e+04 status=Optimal x={3;7;34} LB=17.0058 UB=17.0913 gap=0.500% beliefs=18 노드 23 (가지침 12, 정확 12, 정수 5, 남은 0, 주차 0, 막힘 0) 안전장치 3 (no-good 3, restricted 0, μ 올림 0) time=819.4 (1 단계 722s)
+  시간: oracle 3 번 671s, 탐색 44 번 21s, 블록 LP 37980 번 24s, 가격 MILP 31 번 4s (노드 3481), RMP 1395 번 22s (crossover 재시도 29), 생성기 구성 2s; 서로 다른 점 5644 / 7807
+  v12: 주차 0 번, 다시 엶 0 번, 마스터 incumbent oracle 0 번, 엄격 정확 CG 0 번, 후보점 69
+  v13: α 재사용 위반 0 번 (정확 평가 10 번 1s), α 풀 3
+  v14: 1 단계 상한 300s, 마감 루트 CG 건너뜀, 2 단계 마감 TL (하한 있음)
+  열: RMP 에 들어간 열 (블록 합) 7577, 서로 다른 열 1917, 번호를 붙인 점 7551 / |X| 7807
+  v17: tabu 켬, 라운드 123 (열 찾음 7), 넣은 열 24, LP 6864 번, 6s; 정확 MILP 가 넣은 열 0 개의 지지점 최소 해밍 거리 
