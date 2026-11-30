@@ -50,8 +50,9 @@ const TB_LEN = parse(Int, envf("TB_LEN", "5"))           # v17: tabu 목록 길�
 const TB_CMAX = parse(Int, envf("TB_CMAX", "10"))        # v17: tabu 한 번에 블록당 넣는 열 상한 (DLH 의 C_max)
 (TB_START >= 1 && TB_IT >= 1 && TB_NS >= 1 && TB_LEN >= 1 && TB_CMAX >= 1) || error("ccgbp: TB_* 는 1 이상")
 ORCL_THETA + TREE_SHARE < 1 || error("ccgbp: ORCL_THETA + TREE_SHARE 는 1 보다 작아야 함 (여유 = |UB| 와 |mval| 차이)")
-nd = make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=1, eps_hat=RR, eps_tilde=RR, delta=RR / 3, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3")))
-@printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g\n", ETA, MU, MU_MAX, LAMU, MU * ETA)
+const SEED = parse(Int, envf("SEED", "1"))     # 2026-11-30: 수요 시나리오 시드 (S = 20 시드 2~4 큐). 기본 1 = 지금까지의 모든 판
+nd = make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=RR, eps_tilde=RR, delta=RR / 3, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3")))
+@printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g, 시드 %d\n", ETA, MU, MU_MAX, LAMU, MU * ETA, SEED)
 K = nd.meta[:K]; nx = nd.nx; m, ny = nz_m(nd), nz_ny(nd); A = nd.A; XE = nz_xentries(nd); S = nd.S
 NT = Threads.nthreads()
 @printf("--- ccgbp 2026-11-29 수정: 루트 정확 CG %s (start 면 1 단계 끝, 상한 %.0fs), 가격 MILP 블록 약쌍대 %s, 2 단계 열 생성 마감 검사\n", ROOT_EXACT, ROOT_CAP, PRICE_WD ? "켬" : "끔")
@@ -565,7 +566,7 @@ function oracle_at!(c; cap=ORCL_TL)
             res[:nodes], res[:t_relax], res[:t_eval], res[:t_range], res[:range_mips], res[:range_fail], res[:t_recheck], res[:ipopt_calls], res[:fixfrac], res[:numerr]); flush(stdout)
     # 재현용 기록 (α-B&B 조정): 같은 인자로 nz_alpha_bnb_dr 를 따로 부를 수 있게
     push!(orcl_log, (g=GEO, S=S, x=copy(xb), tau=tau, gap=gap_o, lim=lim, LB=res[:LB], UB=res[:UB], time=to, nodes=res[:nodes]))
-    serialize(@sprintf("orcl_calls_g%d_S%d.jls", GEO, S), orcl_log)
+    serialize(@sprintf("orcl_calls_g%d_S%d%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)"), orcl_log)
     return how
 end
 
