@@ -11,6 +11,7 @@
 set -u
 R=$HOME/rbng_runs; WT=$R/wt_orc; W=$R/orcq; mkdir -p "$W"; cd "$W" || exit 1
 export GRB_LICENSE_FILE=$HOME/gurobi.lic
+NT=${NTHR:-12}   # 스레드 수 (12-01: 기준 α-B&B 판이 16 스레드라 grb 판은 NTHR=16 으로 띄움)
 J=$HOME/.juliaup/bin/julia; SRCL=$R/ccgbp_orc_loc_srv.jl; SRCZ=$R/ccgbp_orc_zs_srv.jl
 ORCS=${1:-}; PARTS=${2:-}; [ -n "$ORCS" ] && [ -n "$PARTS" ] || { echo "사용: oracle 목록 (abb grb) 과 부분 목록 (loc zs)"; exit 1; }
 for o in $ORCS; do case $o in abb|grb) ;; *) echo "oracle = abb | grb"; exit 1;; esac; done
@@ -27,11 +28,11 @@ waitidle() { local ok=0 t0=$(date +%s); while [ $ok -lt 2 ]; do if [ "$(others)"
 run() {
     local tag=$1 src=$2; shift 2; waitidle
     ( while true; do cut -d" " -f1 /proc/loadavg >> "$tag.load"; sleep 60; done ) & local smp=$!
-    env "$@" $J -t 12,1 $src > "$tag.log" 2>&1; local ec=$?; kill $smp 2>/dev/null
+    env "$@" $J -t $NT,1 $src > "$tag.log" 2>&1; local ec=$?; kill $smp 2>/dev/null
     echo "== $tag EXIT $ec $(date +%m-%d_%H:%M) 부하 $(awk '{s+=$1; if($1>m)m=$1} END{printf "최대 %.1f 평균 %.1f (%d 번)", m, s/NR, NR}' "$tag.load")"
     grep -E "^RESULT" "$tag.log" | cut -c1-360
 }
-echo "시작 $(date +%m-%d_%H:%M) oracle [$ORCS] 부분 [$PARTS] GRB_CFG [${GRB_CFG:-없음}], worktree $(git -C $WT log --oneline -1 | cut -c1-7) $(git -C $WT status --short | wc -l) 개 수정"
+echo "시작 $(date +%m-%d_%H:%M) oracle [$ORCS] 부분 [$PARTS] 스레드 $NT, GRB_CFG [${GRB_CFG:-없음}], worktree $(git -C $WT log --oneline -1 | cut -c1-7) $(git -C $WT status --short | wc -l) 개 수정"
 for o in $ORCS; do
     for p in $PARTS; do
         if [ $p = loc ]; then
