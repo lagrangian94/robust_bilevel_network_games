@@ -7,8 +7,10 @@
 #     ~/rbng_runs/run_loc_tkp_srv.jl (아래 sed 가 큐 시작 때 만듦): root, loc_tkp → loc_tkp_s20.jl (시드 hash 를 Julia 1.11 값으로 고정, md 11.38),
 #     max_iter = 10^7 (run_loc_tkp.jl 은 max_iter 를 넘기지 않아 기본값 500 에서 멈춤: 12-01 첫 판이 지리 1 을 112 s 에 MaxIter 로 끝냄 → TL 만으로 끝나게).
 #   지리마다 시작 전에 다른 julia 가 없을 때까지 기다리고, 도는 동안 1 분 부하 기록. 로그 bd_s10_g<지리>, 작업 폴더 ~/rbng_runs/bdq.
-#   사용: bash srv_bd_s10_queue.sh 지리 ...
+#   사용: bash srv_bd_s10_queue.sh 지리 ...   (TL 환경 변수, 기본 1800. 12-01 14:59 사용자 "남은 지리만 3600 으로" → TL=3600 으로 지리 7~15.
+#     TL 이 1800 이 아니면 로그 이름에 _tl<TL> 을 붙임)
 set -u
+TL=${TL:-1800}; SFX=""; [ "$TL" = 1800 ] || SFX="_tl$TL"
 W=$HOME/rbng_runs/bdq; mkdir -p "$W"; cd "$W" || exit 1
 export GRB_LICENSE_FILE=$HOME/gurobi.lic
 J=$HOME/.juliaup/bin/julia; SRC=$HOME/rbng_runs/run_loc_tkp_srv.jl
@@ -26,6 +28,6 @@ run() {
     echo "== $tag EXIT $ec $(date +%m-%d_%H:%M) 부하 $(awk '{s+=$1; if($1>m)m=$1} END{printf "최대 %.1f 평균 %.1f (%d 번)", m, s/NR, NR}' "$tag.load")"
     grep -E "^RESULT" "$tag.log" | cut -c1-330
 }
-echo "시작 $(date +%m-%d_%H:%M) 지리 $*, worktree $(git -C $HOME/rbng_runs/wt_s20 log --oneline -1 | cut -c1-7) $(git -C $HOME/rbng_runs/wt_s20 status --short | wc -l) 개 수정"
-for g in "$@"; do run bd_s10_g$g LT_G=$g LT_S=10 LT_SEEDS=1 LT_MODEL=coupled LT_R=0.2 LT_LAMBDA=1e4 LT_TL=1800 LT_WORKERS=11; done
+echo "시작 $(date +%m-%d_%H:%M) 지리 $*, TL ${TL} s, worktree $(git -C $HOME/rbng_runs/wt_s20 log --oneline -1 | cut -c1-7) $(git -C $HOME/rbng_runs/wt_s20 status --short | wc -l) 개 수정"
+for g in "$@"; do run bd_s10_g$g$SFX LT_G=$g LT_S=10 LT_SEEDS=1 LT_MODEL=coupled LT_R=0.2 LT_LAMBDA=1e4 LT_TL=$TL LT_WORKERS=11; done
 echo "QUEUE DONE $(date +%m-%d_%H:%M)"
