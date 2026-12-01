@@ -13,6 +13,7 @@
 #    NS 10, TABU 1 (TB_START 3, TB_IT 5, TB_NS 10, TB_LEN 5, TB_CMAX 10), HUCAP 1, ORCL_RESP 1, ORCL_TL 900,
 #    ORCL_THETA 0.75, TREE_SHARE 0.2, ROOT_EXACT end, ROOT_CAP 1200 (start 일 때만), PRICE_WD 1, PH1_CAP 300, PH1_TOT 900, PH1_SHARE 0.3,
 #    ABB_PATCH "" (빈 값 = 저장소 α-B&B; 실험용 α-B&B 재정의 파일 경로를 주면 include, 예 abb_dd_patch.jl), ORCL_KW (α-B&B 추가 인자, 2026-11-28 부터 기본 "(dd=true,)" = 저장소 선별 DD + 강쌍대 cut, md 11.33; DD 끔은 "(dd=false,)". 2026-11-29 부터 함수 기본도 DD 켬이라 "NamedTuple()" 도 DD 켬, md 11.34).
+#    ORACLE abb (2026-12-01: grb 면 oracle 을 Gurobi NonConvex Ω 로, 아래 ORACLE 정의 참고)
 #  실행: GRB_LICENSE_FILE=... julia -t 12,1 --project=. docs/nz_ccg_bnp_scripts/ccgbp.jl   (oracle 때문에 interactive 스레드 1 개 필요)
 root = "C:/Users/user/robust_bilevel_network_games"
 using JuMP, Gurobi, Printf, LinearAlgebra, Random, Serialization
@@ -31,6 +32,31 @@ const PH1_CAP = parse(Float64, envf("PH1_CAP", "300")); const SB_K = parse(Int, 
 const LAMU = parse(Float64, envf("LAMU", "1e4")); const ORCL_RESP = envf("ORCL_RESP", "1") == "1"   # oracle 의 λᵁ (loc_tkp 자체 기본은 100), resp 켬/끔
 const HUCAP = envf("HUCAP", "1") == "1"   # v11: oracle 정의역 h_i ≤ b_i(x̄)
 const ORCL_KW = eval(Meta.parse(envf("ORCL_KW", isempty(ABB_PATCH) ? "(dd=true,)" : "(dd=true, dd_maxw=25.0)")))   # v15: α-B&B 추가 인자 (2026-11-28 기본 = 저장소 선별 DD)
+# 2026-12-01 (사용자 "CCG 를 하되 V*(x) oracle 을 spatial bnb 말고 gurobi bilinear solver 로 바로"): ORACLE = abb (기본, α-B&B) | grb.
+#   grb = 같은 x̄·정의역 (HUCAP + nz_presolve_hU 의 닫힌 거점 고정, α-B&B 가 안에서 하는 것과 같음) 의 Ω 를 Gurobi NonConvex 로 직접 푼다.
+#   BD-G 전역 단계 (nz_bd_kkt.jl 의 _nz_omega_global!) 그대로: MIPGap = 허용오차, BestObjStop = BestBdStop = 목표, 허용오차 1e-9, NumericFocus 2 (orcl_replay.jl SOLVER = grb 와 같음, md 11.34).
+#   Threads = 스레드 수. 호출마다 Ω 를 새로 만들고 처음부터 푼다 (이어 풀기 없음). 모형 구성 시간도 호출 상한에 넣는다. ORCL_KW 는 쓰지 않음.
+const ORACLE = envf("ORACLE", "abb"); ORACLE in ("abb", "grb") || error("ccgbp: ORACLE = abb | grb")
+ORACLE == "grb" && include(joinpath(root, "nonzero_sum", "nz_bd_kkt.jl"))   # _nz_omega_global!
+const GRB_ORC_ENV = Ref{Any}(nothing)
+function grb_oracle(ndo, xb; nworkers, time_limit, rel_gap, target, kw...)
+    t0 = time()
+    hUp, _ = nz_presolve_hU(ndo, xb); ndg = nz_with_hU(ndo, hUp)
+    GRB_ORC_ENV[] === nothing && (GRB_ORC_ENV[] = Gurobi.Env())
+    grbo() = (o = Gurobi.Optimizer(GRB_ORC_ENV[]); MOI.set(o, MOI.RawOptimizerAttribute("Threads"), Threads.nthreads()); o)
+    O = build_nz_omega(ndg; optimizer=grbo, silent=true)
+    tb = time() - t0
+    k = _nz_omega_global!(O, ndg, xb; time_limit=max(1.0, time_limit - tb), gap=rel_gap, target=target)
+    return Dict{Symbol,Any}(:LB => k[:value], :UB => k[:bound], :α => k[:α], :state => nothing, :resumed => false,
+                            :nodes => round(Int, MOI.get(O.model, MOI.NodeCount())), :t_relax => 0.0, :t_eval => 0.0, :t_range => 0.0,
+                            :range_mips => 0, :range_fail => 0, :t_recheck => 0.0, :ipopt_calls => 0, :fixfrac => NaN, :numerr => 0,
+                            :grb_status => k[:status], :t_build => tb)
+end
+"oracle 한 번 (ORACLE 에 따라 α-B&B 또는 Gurobi Ω)"
+function orcl_call(ndo, xb; kw...)
+    ORACLE == "grb" && return grb_oracle(ndo, xb; kw...)
+    return nz_alpha_bnb_dr(ndo, xb; kw...)   # orcl_call: abb
+end
 const PH1_TOT = parse(Float64, envf("PH1_TOT", "900"))   # v15: 1 단계에서 결론 없는 점의 누적 oracle 시간 상한
 const PH1_SHARE = parse(Float64, envf("PH1_SHARE", "0.3"))   # v16: 1 단계 총량 몫 (경과가 PH1_SHARE·TL 을 넘으면 다음 반복 안 함)
 const ORCL_THETA = parse(Float64, envf("ORCL_THETA", "0.75")); const TREE_SHARE = parse(Float64, envf("TREE_SHARE", "0.2"))
@@ -53,6 +79,7 @@ ORCL_THETA + TREE_SHARE < 1 || error("ccgbp: ORCL_THETA + TREE_SHARE 는 1 보�
 const SEED = parse(Int, envf("SEED", "1"))     # 2026-11-30: 수요 시나리오 시드 (S = 20 시드 2~4 큐). 기본 1 = 지금까지의 모든 판
 nd = make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=RR, eps_tilde=RR, delta=RR / 3, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3")))
 @printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g, 시드 %d\n", ETA, MU, MU_MAX, LAMU, MU * ETA, SEED)
+@printf("  [설정] oracle 풀이기 %s\n", ORACLE == "grb" ? "grb (Ω 를 Gurobi NonConvex 로 직접, BD-G 전역 단계)" : "abb (α-B&B)")
 K = nd.meta[:K]; nx = nd.nx; m, ny = nz_m(nd), nz_ny(nd); A = nd.A; XE = nz_xentries(nd); S = nd.S
 NT = Threads.nthreads()
 @printf("--- ccgbp 2026-11-29 수정: 루트 정확 CG %s (start 면 1 단계 끝, 상한 %.0fs), 가격 MILP 블록 약쌍대 %s, 2 단계 열 생성 마감 검사\n", ROOT_EXACT, ROOT_CAP, PRICE_WD ? "켬" : "끔")
@@ -543,7 +570,7 @@ function oracle_at!(c; cap=ORCL_TL)
     tau = t0v + ORCL_THETA * mref(c)
     gap_o = min(1e-3, 0.4 * mref(c) / max(1.0, abs(t0v)))      # 원고: 허용오차 < m/2 (멈추면 상한 ≤ 하한 + 0.4 m ≤ τ⁺ 또는 위반)
     lim = max(10.0, min(cap, dl() - (time() - wall))); orcap[c] = cap
-    to = @elapsed (res = nz_alpha_bnb_dr(HUCAP ? nd_hucap(c) : nd, xb; nworkers=max(1, NT - 1), time_limit=lim, rel_gap=gap_o, target=tau, verbose=false, resume=get(orstate, c, nothing), resp=ORCL_RESP, ORCL_KW...))
+    to = @elapsed (res = orcl_call(HUCAP ? nd_hucap(c) : nd, xb; nworkers=max(1, NT - 1), time_limit=lim, rel_gap=gap_o, target=tau, verbose=false, resume=get(orstate, c, nothing), resp=ORCL_RESP, ORCL_KW...))
     orcert[c] = res[:UB] <= tau
     orstate[c] = res[:state]; alpush!(res[:α])
     global t_or += to; global n_or += 1
@@ -562,11 +589,12 @@ function oracle_at!(c; cap=ORCL_TL)
     end
     if how == :none && res[:LB] > t0v + 1e-6 * max(1.0, abs(t0v)); nogood!(c, res[:LB]); how = :nogood_lb; end
     @printf("  [orcl] x=%-24s V in [%.2f, %.2f] (정확값 %.2f), t0 %.2f, 목표 %.2f (%.0fs, 상한 %.0fs%s) %s, 블록 %d, LB %.2f UB %.2f (경과 %.0fs)\n", loc_tkp_xstr(nd, xb), res[:LB], res[:UB], lbx, t0v, tau, to, lim, res[:resumed] ? ", 이어 풂" : "", how, length(blks), LB, UB, time() - wall)
+    ORACLE == "grb" ? @printf("         Gurobi Ω: %s, 노드 %d, 구성 %.1fs\n", string(res[:grb_status]), res[:nodes], res[:t_build]) :
     @printf("         α-B&B: 노드 %d, 이완 %.0fs, 평가 %.0fs, 범위 %.0fs (MIP %d, 실패 %d), 재확인 %.0fs, ipopt %d, 고정 비율 %.2f, 수치 오류 %d\n",
             res[:nodes], res[:t_relax], res[:t_eval], res[:t_range], res[:range_mips], res[:range_fail], res[:t_recheck], res[:ipopt_calls], res[:fixfrac], res[:numerr]); flush(stdout)
     # 재현용 기록 (α-B&B 조정): 같은 인자로 nz_alpha_bnb_dr 를 따로 부를 수 있게
     push!(orcl_log, (g=GEO, S=S, x=copy(xb), tau=tau, gap=gap_o, lim=lim, LB=res[:LB], UB=res[:UB], time=to, nodes=res[:nodes]))
-    serialize(@sprintf("orcl_calls_g%d_S%d%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)"), orcl_log)
+    serialize(@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "grb" ? "_grb" : ""), orcl_log)
     return how
 end
 
@@ -741,8 +769,8 @@ if status != :Optimal && ROOT_EXACT == "end" && !isfinite(LB) && time() - wall <
 end
 tot = time() - wall
 nbel = count(B -> B.kind == :lp, blks)
-@printf("RESULT ccgbp g=%d status=%s x=%s LB=%.4f UB=%.4f gap=%.3f%% beliefs=%d 노드 %d (가지침 %d, 정확 %d, 정수 %d, 남은 %d, 주차 %d, 막힘 %d) 안전장치 %d (no-good %d, restricted %d, μ 올림 %d) time=%.1f (1 단계 %.0fs)\n",
-        GEO, status, xbest == 0 ? "-" : loc_tkp_xstr(nd, pts[xbest]), LB, UB, 100 * (UB - LB) / abs(UB), nbel, nproc, nprune, nexact, nint, length(openq), length(parkq), length(stuckq), n_ng[] + n_rc[], n_ng[], n_rc[], n_mu[], tot, t_ph1)
+@printf("RESULT ccgbp g=%d status=%s x=%s LB=%.4f UB=%.4f gap=%.3f%% beliefs=%d 노드 %d (가지침 %d, 정확 %d, 정수 %d, 남은 %d, 주차 %d, 막힘 %d) 안전장치 %d (no-good %d, restricted %d, μ 올림 %d) time=%.1f (1 단계 %.0fs) oracle=%s\n",
+        GEO, status, xbest == 0 ? "-" : loc_tkp_xstr(nd, pts[xbest]), LB, UB, 100 * (UB - LB) / abs(UB), nbel, nproc, nprune, nexact, nint, length(openq), length(parkq), length(stuckq), n_ng[] + n_rc[], n_ng[], n_rc[], n_mu[], tot, t_ph1, ORACLE)
 @printf("  시간: oracle %d 번 %.0fs, 탐색 %d 번 %.0fs, 블록 LP %d 번 %.0fs, 가격 MILP %d 번 %.0fs (노드 %d), RMP %d 번 %.0fs (crossover 재시도 %d), 생성기 구성 %.0fs; 서로 다른 점 %d / %d\n",
         n_or, t_or, n_srch[], t_srch[], n_lp[], t_lp[], n_mip[], t_mip[], nodes_mip[], n_rmp[], t_rmp[], n_rmpfix[], t_build[], length(unique([c for (c, _) in keys(cache)])), NP)
 @printf("  v12: 주차 %d 번, 다시 엶 %d 번, 마스터 incumbent oracle %d 번, 엄격 정확 CG %d 번, 후보점 %d\n", n_park[], n_reopen[], n_cinc_or[], n_strict[], length(intpts))

@@ -122,9 +122,10 @@ t = rep(t, "qh = nd.q_hat; bx = nd.meta[:box]", "qh = nd.q_hat; bx = haskey(nd.m
 #      최대흐름은 직렬 호에서 보완재라 전제가 깨짐 → 2026-11-28 Polska s42 {6,33}: dr 기본 [17.2996, 17.2996] (24.6 s, 틀림),
 #      range_lp = false [17.9315, 18.2326] (300 s), nz_alpha_bnb [17.9315, 17.9349] (300 s), 독립 하한 zsi.jl 17.9315 (zs_orcl_check.jl).
 #      ZORCL = plain (기본, nz_alpha_bnb: zero-sum 교차검증된 판, 이어 풀기 없음) | dr (nz_alpha_bnb_dr, ORCL_KW 에 range_lp = false 를 줘야 유효)
-orcl_old = "res = nz_alpha_bnb_dr(HUCAP ? nd_hucap(c) : nd, xb;"
+#      2026-12-01: ccgbp.jl 의 oracle 호출이 orcl_call (ORACLE = abb | grb) 로 바뀜 → abb 갈래만 zs_oracle 로 바꾸고, grb (Gurobi Ω) 는 ccgbp 그대로 씀
+orcl_old = "    return nz_alpha_bnb_dr(ndo, xb; kw...)   # orcl_call: abb"
 assert t.count(orcl_old) == 1
-t = t.replace(orcl_old, "res = zs_oracle(HUCAP ? nd_hucap(c) : nd, xb;")
+t = t.replace(orcl_old, "    return zs_oracle(ndo, xb; kw...)   # orcl_call: abb (zero-sum oracle, gen_zs.py (7b))")
 zs_orc = r'''
 const ZORCL = get(ENV, "ZORCL", "plain"); ZORCL in ("plain", "dr") || error("ccgbp_zs: ZORCL = plain | dr")
 ZORCL == "dr" && !(get(ORCL_KW, :range_lp, true) === false) && error("ccgbp_zs: ZORCL = dr 은 ORCL_KW 에 range_lp = false 필요 (꼭짓점 LP 범위는 최대흐름에서 틀림, gen_zs.py (7b))")
@@ -143,7 +144,8 @@ t = t[:i_eol + 1] + zs_orc + t[i_eol + 1:]
 
 # (8) 출력
 t = t.replace("loc_tkp_xstr(nd, ", "zs_xstr(nd, ")
-t = rep(t, '@sprintf("orcl_calls_g%d_S%d.jls", GEO, S)', '@sprintf("orcl_calls_zs_%s_s%d_g%d_S%d.jls", NET, ZSEED, ZGAMMA, S)')
+t = rep(t, '@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "grb" ? "_grb" : "")',   # 2026-11-30 ccgbp 의 SEED 접미사 (f24e730) 에 맞춤
+        '@sprintf("orcl_calls_zs_%s_s%d_g%d_S%d%s.jls", NET, ZSEED, ZGAMMA, S, ORACLE == "grb" ? "_grb" : "")')
 t = rep(t, '@printf("RESULT ccgbp g=%d status=', '@printf("RESULT ccgbp_zs net=%s seed=%d gamma=%d eps=%.2f beta=%.2f delta=%.3f lamU=%.0e status=')
 t = rep(t, '        GEO, status, xbest == 0 ?', '        NET, ZSEED, ZGAMMA, ZEPS, ZBETA, ZDELTA, LAMU, status, xbest == 0 ?')
 assert 'loc_tkp_xstr' not in t
