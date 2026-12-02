@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="400" viewBox="0 0 440 400" font-family="sans-serif" font-size="13">
+  <rect width="440" height="400" fill="white"/>
+
+  <!-- c 평면을 나누는 원뿔들 (원점 = (220,200)) -->
+  <path d="M220 200 L50 200 A170 170 0 0 0 220 370 Z" fill="#f7c5cb"/>
+  <path d="M220 200 L220 370 A170 170 0 0 0 372 276 Z" fill="#c7d8f7"/>
+  <path d="M220 200 L372 276 A170 170 0 0 0 340.2 79.8 Z" fill="#c8ebcc"/>
+  <path d="M220 200 L340.2 79.8 A170 170 0 0 0 166.3 38.7 Z" fill="#ffe7a3"/>
+  <path d="M220 200 L166.3 38.7 A170 170 0 0 0 50 200 Z" fill="#dcc8f2"/>
+
+  <!-- 변의 원뿔 = 경계 반직선 -->
+  <g stroke="#1f4e9c" stroke-width="2.5">
+    <line x1="220" y1="200" x2="220" y2="370"/>
+    <line x1="220" y1="200" x2="372" y2="276"/>
+    <line x1="220" y1="200" x2="340.2" y2="79.8"/>
+    <line x1="220" y1="200" x2="166.3" y2="38.7"/>
+    <line x1="220" y1="200" x2="50" y2="200"/>
+  </g>
+  <circle cx="220" cy="200" r="5" fill="#333"/>
+  <text x="230" y="218" font-size="12">C(P) = {0}</text>
+
+  <g text-anchor="middle" font-weight="bold">
+    <text x="149" y="275">C(v₁)</text>
+    <text x="273" y="290">C(v₂)</text>
+    <text x="322" y="188">C(v₃)</text>
+    <text x="243" y="107">C(v₄)</text>
+    <text x="139" y="146">C(v₅)</text>
+  </g>
+
+  <g fill="#1f4e9c">
+    <text x="228" y="388">C(e₁₂)</text>
+    <text x="376" y="292">C(e₂₃)</text>
+    <text x="346" y="78">C(e₃₄)</text>
+    <text x="120" y="32">C(e₄₅)</text>
+    <text x="8" y="190">C(e₅₁)</text>
+  </g>
+</svg>

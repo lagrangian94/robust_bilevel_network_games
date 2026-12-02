@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="400" viewBox="0 0 460 400" font-family="sans-serif" font-size="13">
+  <rect width="460" height="400" fill="white"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f4e9c"/>
+    </marker>
+  </defs>
+
+  <polygon points="80,330 320,330 380,210 260,90 80,150" fill="#f4f4f4" stroke="#333" stroke-width="1.5"/>
+
+  <!-- 꼭짓점의 원뿔 C(v) (2 차원 부채꼴, 꼭짓점으로 평행이동해 그림) -->
+  <path d="M80 330 L40 330 A40 40 0 0 0 80 370 Z" fill="#f7c5cb" stroke="#c0606e"/>
+  <path d="M320 330 L320 370 A40 40 0 0 0 355.8 347.9 Z" fill="#c7d8f7" stroke="#5a7fc0"/>
+  <path d="M380 210 L415.8 227.9 A40 40 0 0 0 408.3 181.7 Z" fill="#c8ebcc" stroke="#4f9a5a"/>
+  <path d="M260 90 L288.3 61.7 A40 40 0 0 0 247.4 52.1 Z" fill="#ffe7a3" stroke="#b8902a"/>
+  <path d="M80 150 L67.4 112.1 A40 40 0 0 0 40 150 Z" fill="#dcc8f2" stroke="#8a64b8"/>
+
+  <!-- 변의 원뿔 C(e) (1 차원 반직선) -->
+  <line x1="200" y1="330" x2="200" y2="375" stroke="#1f4e9c" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="350" y1="270" x2="390.2" y2="290.1" stroke="#1f4e9c" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="320" y1="150" x2="351.8" y2="118.2" stroke="#1f4e9c" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="170" y1="120" x2="155.8" y2="77.3" stroke="#1f4e9c" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="80" y1="240" x2="35" y2="240" stroke="#1f4e9c" stroke-width="2" marker-end="url(#ar)"/>
+
+  <text x="208" y="390" fill="#1f4e9c">C(e₁₂)</text>
+  <text x="394" y="304" fill="#1f4e9c">C(e₂₃)</text>
+  <text x="356" y="114" fill="#1f4e9c">C(e₃₄)</text>
+  <text x="112" y="72" fill="#1f4e9c">C(e₄₅)</text>
+  <text x="10" y="262" fill="#1f4e9c">C(e₅₁)</text>
+
+  <text x="92" y="320">v₁</text>
+  <text x="298" y="320">v₂</text>
+  <text x="352" y="214">v₃</text>
+  <text x="252" y="114">v₄</text>
+  <text x="92" y="168">v₅</text>
+  <text x="170" y="240" fill="#666">P</text>
+
+  <text x="230" y="22" text-anchor="middle" fill="#333">색 부채꼴 = C(꼭짓점) (2 차원), 화살표 = C(변) (1 차원)</text>
+</svg>

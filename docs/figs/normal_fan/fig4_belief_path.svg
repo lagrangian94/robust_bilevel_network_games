@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="330" viewBox="0 0 600 330" font-family="sans-serif" font-size="13">
+  <rect width="600" height="330" fill="white"/>
+
+  <!-- 왼쪽: c 공간 (원점 = (150,170)) -->
+  <text x="20" y="24">c 공간: c 는 선분 위에서만 움직임</text>
+  <path d="M150 170 L30 170 A120 120 0 0 0 150 290 Z" fill="#f7c5cb"/>
+  <path d="M150 170 L150 290 A120 120 0 0 0 257.3 223.6 Z" fill="#c7d8f7"/>
+  <path d="M150 170 L257.3 223.6 A120 120 0 0 0 234.9 85.1 Z" fill="#c8ebcc"/>
+  <path d="M150 170 L234.9 85.1 A120 120 0 0 0 112.1 56.1 Z" fill="#ffe7a3"/>
+  <path d="M150 170 L112.1 56.1 A120 120 0 0 0 30 170 Z" fill="#dcc8f2"/>
+  <g stroke="#1f4e9c" stroke-width="1.5">
+    <line x1="150" y1="170" x2="150" y2="290"/>
+    <line x1="150" y1="170" x2="257.3" y2="223.6"/>
+    <line x1="150" y1="170" x2="234.9" y2="85.1"/>
+    <line x1="150" y1="170" x2="112.1" y2="56.1"/>
+    <line x1="150" y1="170" x2="30" y2="170"/>
+  </g>
+  <g text-anchor="middle" font-size="12">
+    <text x="93" y="231">C(v₁)</text>
+    <text x="228" y="229">C(v₂)</text>
+    <text x="234" y="159">C(v₃)</text>
+    <text x="198" y="92">C(v₄)</text>
+    <text x="85" y="127">C(v₅)</text>
+  </g>
+  <line x1="200" y1="270" x2="150" y2="70" stroke="#222" stroke-width="3"/>
+  <circle cx="200" cy="270" r="4.5" fill="#222"/>
+  <circle cx="150" cy="70" r="4.5" fill="#222"/>
+  <text x="208" y="282">c_A</text>
+  <text x="158" y="66">c_B</text>
+  <circle cx="178.6" cy="184.3" r="4.5" fill="#d62728"/>
+  <circle cx="170" cy="150" r="4.5" fill="#d62728"/>
+  <text x="20" y="314" font-size="12">빨간 점: 선분이 C(e₂₃), C(e₃₄) 를 지나는 곳</text>
+
+  <!-- 오른쪽: h 공간 -->
+  <text x="330" y="24">h 공간: 반응의 합집합 = 굵은 경로</text>
+  <polygon points="340,270 500,270 540,190 460,110 340,150" fill="#f4f4f4" stroke="#999" stroke-width="1.5"/>
+  <polyline points="500,270 540,190 460,110" fill="none" stroke="#d62728" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="500" cy="270" r="5" fill="#d62728"/>
+  <circle cx="540" cy="190" r="5" fill="#d62728"/>
+  <circle cx="460" cy="110" r="5" fill="#d62728"/>
+  <text x="494" y="290">v₂</text>
+  <text x="550" y="194">v₃</text>
+  <text x="452" y="100">v₄</text>
+  <text x="326" y="290" fill="#999">v₁</text>
+  <text x="318" y="150" fill="#999">v₅</text>
+  <text x="340" y="306" font-size="12">c_A → c_B 로 갈 때 반응:</text>
+  <text x="340" y="322" font-size="12">v₂ → e₂₃ → v₃ → e₃₄ → v₄</text>
+</svg>
