@@ -1,0 +1,30 @@
+  [설정] η 1.0e-04, μ 1.0e+04 (상한 1.0e+04), oracle λᵁ 1.0e+04, μη = 1, 시드 3
+  [설정] oracle 풀이기 abb (α-B&B)
+--- ccgbp 2026-11-29 수정: 루트 정확 CG end (start 면 1 단계 끝, 상한 1200s), 가격 MILP 블록 약쌍대 켬, 2 단계 열 생성 마감 검사
+--- ccgbp (기본 판 = v17) | tabu 가격 켬: 시작 3·걸음 5·이웃 10·tabu 길이 5·열 상한 10) | ccgbp v16 (v15 + 1 단계 총량 몫 0.30·TL = 180s) | ccgbp v15 (v14 + oracle 패치 없음 인자 (dd = true,), 1 단계 결론 없으면 누적 900s 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 300s (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ 0.75, 나무 몫 0.20, 루트 정확 CG end; HUCAP=true, resp=true; 평가기 κ 단계 (0.0, 1.0e-11, 1.0e-9, 1.0e-7)) | SB_K 3 PH1 true ORCL_TL 900 PSTOP true
+ g=4 coupled r=0.20 S=10, 스레드 12, tol 5.0e-03, μ 1e+04, η 0.0001, NS 10, SEED_ALL false, NTOP 5, CGTOL 1.0e-03
+  [시작] t 하한 -5333.34 (낙관값 LP 0.4s)
+  [ph1] 루트 RMP -701.50, 마스터 UB -701.50 (x={4:200;5:200}), 블록 1, LP 누적 16 (경과 10s)
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+  [orcl] x={4:200;5:200}            V in [-1711.50, -1391.39] (정확값 -1711.50), t0 -1801.50, 목표 -1798.87 (20s, 상한 300s) block, 블록 2, LB -Inf UB -291.39 (경과 35s)
+         α-B&B: 노드 13, 이완 2s, 평가 1s, 범위 1s (MIP 0, 실패 0), 재확인 0s, ipopt 1, 고정 비율 0.35, 수치 오류 0
+  [ph1] 루트 RMP -647.00, 마스터 UB -647.00 (x={5:300}), 블록 2, LP 누적 32 (경과 37s)
+  [orcl] x={5:300}                  V in [-1397.00, -1395.19] (정확값 -1397.00), t0 -1397.00, 목표 -1394.57 (6s, 상한 300s) none, 블록 2, LB -Inf UB -645.19 (경과 44s)
+         α-B&B: 노드 144, 이완 10s, 평가 3s, 범위 2s (MIP 0, 실패 0), 재확인 0s, ipopt 1, 고정 비율 0.90, 수치 오류 0
+  [1 단계 끝] 44s, belief 2, UB -645.19 (v16: 끝난 까닭 인증, 총량 몫 180s)
+  [node   1] root                               깊이 0: RMP -647.00, LB -647.00, 정수, 열린 0, 주차 0, LB* -Inf UB -645.19, 마스터 inc -647.00 (PT Inf), 블록 2, MILP 2 (경과 46s)
+nz_alpha_bnb_dr: 기본이 아닌 구성으로 실행 — resp = true
+nz_alpha_bnb_dr: dd_sdcut — KKT-MIP 에 강쌍대 McCormick 행 (곱 7 개 × 시나리오 10 × worker 11)
+RESULT ccgbp g=4 status=Optimal x={5:300} LB=-648.4200 UB=-645.1940 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=46.2 (1 단계 44s) oracle=abb
+  시간: oracle 2 번 26s, 탐색 2 번 2s, 블록 LP 32 번 1s, 가격 MILP 2 번 1s (노드 56), RMP 14 번 0s (crossover 재시도 0), 생성기 구성 2s; 서로 다른 점 16 / 16
+  v12: 주차 0 번, 다시 엶 0 번, 마스터 incumbent oracle 0 번, 엄격 정확 CG 0 번, 후보점 2
+  v13: α 재사용 위반 0 번 (정확 평가 1 번 1s), α 풀 2
+  v14: 1 단계 상한 300s, 마감 루트 CG 건너뜀, 2 단계 마감 TL (하한 있음)
+  열: RMP 에 들어간 열 (블록 합) 18, 서로 다른 열 10, 번호를 붙인 점 16 / |X| 16
+  v17: tabu 켬, 라운드 6 (열 찾음 2), 넣은 열 4, LP 14 번, 0s; 정확 MILP 가 넣은 열 0 개의 지지점 최소 해밍 거리 
