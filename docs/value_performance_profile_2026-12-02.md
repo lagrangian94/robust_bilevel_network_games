@@ -55,6 +55,25 @@ r = 0.2, δ = r/3, ρ = 0.75, 132 건 × 30 칸 = 3,960 문제:
 - 제로섬보다 차이가 크다 (제로섬 Coupled-DR 최선 81.7%, Nominal 평균 비율 1.044).
 - 그림: `docs/figs/nz_location_takeorpay/loc_profile_q95_r02_draft.{pdf,png}`, 원고 저장소 `figs/loc_profile_q95.pdf` (중간판). 스크립트 `docs/nz_location_takeorpay_scripts/loc_fig_profile_cell.py`, 출력 `loc_fig_profile_cell_out.txt`.
 
+## 4b. 쌍별 박스플롯, 칸별 q95 단위 (2026-12-03 시안, 입지 132 건)
+
+사용자 질문 (2026-12-03): 원고 상자그림처럼 Nominal 칸 평균을 기준으로 하지 말고 쌍별로 그리면? 두 가지를 그려 보고 칸별 단위를 골랐다.
+
+- draw 단위: 같은 시험쌍에서 100 (c_N − c_모형) / |c_N|. 로버스트 모형은 평소엔 조금 지고 나쁜 draw 에서 크게 이겨서 평균이 음수 (입지 Coupled-DR −2.2 ~ −1.7%, 제로섬 −1.3 ~ −1.1%), 상자가 위아래로 퍼진다. 꼬리 우위가 안 보여 기각. 그림 `*_pairwise_box_draft.png` (커밋 안 함).
+- **칸별 q95 단위 (채택 시안)**: (인스턴스, 칸) 마다 100 (q95_N − q95_모형) / |q95_N| 을 점 하나로 (표 지표와 같음). ζ 별 상자 하나에 입지 792 점 (132 × γ 6), 제로섬 300 점. 수염 5 ~ 95%, 상자 사분위, 띠 중앙값, 다이아몬드 평균. Nominal 은 0 이라 뺌.
+
+r = 0.2, δ = r/3, ρ = 0.75, ζ = 0·0.5·1·2·5 별 평균 (%):
+
+| | 입지 | 제로섬 |
+|---|---|---|
+| Belief-DR | 1.4·1.6·1.7·1.9·2.2 | 0.5·0.7·0.7·0.8·0.9 |
+| Data-DR | 2.4·2.9·3.0·3.5·3.5 | 1.6·1.6·1.9·1.8·1.8 |
+| Coupled-DR | 4.9·5.7·6.4·7.0·7.1 | 2.0·2.0·2.6·2.5·2.7 |
+
+- 제로섬 상자가 좁은 이유 = 결정이 Nominal 과 같은 인스턴스가 많아 개선율이 정확히 0 인 점이 많음. 결정이 Nominal 과 다른 인스턴스: 입지 B 97 / D 67 / C 102 (132 건 중), 제로섬 B 5 / D 18 / C 18 (50 건 중).
+- 결정이 다른 칸만 보면 크기는 비슷하다 (중앙값 / 평균): 입지 B 0.0 / 2.4, D 5.0 / 6.0, C 4.7 / 8.0; 제로섬 B 5.8 / 7.3, D 4.2 / 4.8, C 4.6 / 6.5.
+- 그림: `docs/figs/nz_location_takeorpay/loc_pairwise_q95_box_draft.{pdf,png}`, `docs/figs/zs_interdiction/nig_pairwise_q95_box_draft.{pdf,png}`, 원고 저장소 `figs/loc_value_q95_pairwise.pdf`, `figs/nig_value_q95_pairwise.pdf` (원고 본문은 아직 지금 그림을 씀). 스크립트 `docs/nz_location_takeorpay_scripts/fig_pairwise_box.py`, 출력 `fig_pairwise_box_out.txt`.
+
 ## 5. 원고 반영 상태
 
 - GitHub 원고 저장소에는 그림 파일만 올렸다 (`figs/nig_profile_q95.pdf`, 입지 중간판 `figs/loc_profile_q95.pdf`). 본문·캡션·표는 아직 바꾸지 않았다.
