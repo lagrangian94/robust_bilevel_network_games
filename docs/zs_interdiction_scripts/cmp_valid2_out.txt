@@ -1,0 +1,22 @@
+pair                 n  same x   exact gap>0.5%   ours-LB %% (median, min, max)   ours-UB %% (max)   inside [LB-1e-4, UB+1e-4]
+N      vs nominal    25  23/25    0                -0.000  -0.241  +0.000           +0.000           21/25
+D0.1   vs datadr     25  24/25    0                -0.001  -1.983  +0.000           +0.000           12/25
+D0.3   vs datadr     25  24/25    0                -0.001  -1.891  +0.000           +0.000           11/25
+C0.1   vs menu       25  24/25    0                -0.000  -3.066  +0.086           +0.000           21/25
+C0.2   vs menu       25  24/25    0                -0.000  -1.804  +0.004           +0.000           21/25
+C0.3   vs menu       25  23/25    3                +0.000  -1.106  +0.261           +0.000           21/25
+C0.1   vs product    25  24/25    0                +0.000  -3.066  +0.002           +0.000           21/25
+C0.3   vs product    25  23/25    2                -0.000  -1.106  +0.002           +0.000           20/25
+
+decisions that differ (ours | exact; our value; exact LB, UB, status; our value of the exact decision minus ours, %; for C a lower bound of that value)
+  N     nominal  polska       s4   ours 7;18    18.217713 | exact 18;34   LB 18.261775 UB 18.307434 Stalled  gap 0.25% | ours at exact x +0.242%
+  N     nominal  nobel_us     s3   ours 9;20    9.649873 | exact 20;25   LB 9.649873 UB 9.668300 Stalled  gap 0.19% | ours at exact x +0.000%
+  D0.1  datadr   polska       s4   ours 7;18    19.305749 | exact 28;34   LB 19.696238 UB 19.794475 Stalled  gap 0.50% | ours at exact x +2.023%
+  D0.3  datadr   nobel_us     s3   ours 20;25   10.733869 | exact 9;20    LB 10.733868 UB 10.757865 Stalled  gap 0.22% | ours at exact x +0.000%
+  C0.1  menu     polska       s4   ours 7;18    19.305749 | exact 22;33   LB 19.916456 UB 20.015564 Stalled  gap 0.50% | ours at exact x +3.163%
+  C0.2  menu     polska       s4   ours 7;18    20.345135 | exact 22;33   LB 20.718945 UB 20.821089 Stalled  gap 0.49% | ours at exact x -2.107%
+  C0.3  menu     polska       s4   ours 7;18    21.378569 | exact 22;33   LB 21.507124 UB 21.599933 Stalled  gap 0.43% | ours at exact x -6.839%
+  C0.3  menu     nobel_us     s4   ours 9;33    17.475171 | exact 20;33   LB 17.475169 UB 17.539879 Stalled  gap 0.37% | ours at exact x -5.069%
+  C0.1  product  polska       s4   ours 7;18    19.305749 | exact 22;33   LB 19.916456 UB 20.015649 Stalled  gap 0.50% | ours at exact x +3.163%
+  C0.3  product  polska       s4   ours 7;18    21.378569 | exact 22;33   LB 21.507123 UB 21.556797 Stalled  gap 0.23% | ours at exact x -6.839%
+  C0.3  product  nobel_us     s4   ours 9;33    17.475171 | exact 20;33   LB 17.475170 UB 17.514066 Stalled  gap 0.22% | ours at exact x -5.069%

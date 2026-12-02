@@ -1,0 +1,19 @@
+cd "C:/Users/user/AppData/Local/Temp/claude/a31bffbb1639accd/7fb80576-e557-4e86-9816-eed8962afe26/scratchpad" && cat >> cf_predictions.txt <<'EOF'
+
+H64 (2026-11-16 밤, 실행 전 기록). 리더 수입을 가격 기준으로 (약정분 × f + 추가 주문 × p, 추가 주문 마진 1.33 배, 대장 4.17, 사용자 결정). 설정 dwpl75, 지리 15 × 시드 10 = 150 건. 평가는 시나리오 10 개 위 (d = 0·0.1·0.2·0.3).
+ 근거: 소매상이 덜 약정하면 리더는 저수요에서 f 를 잃고 고수요에서 그 물량을 p 에 판다. 손해가 일부 상쇄된다. 선별 구성의 마진 1.33 배 실행에서 belief 노출이 9.4 → 6.3% 로 줄었다. 리더의 한 거점 규칙은 매진 몫 = c/p 라 여유 용량이 늘고 수요 몫이 커진다.
+ a) d = 0 (수요 분포를 아는 조건) 에서 Belief-only (0.1) − N 의 꼬리는 소매상 표본 5·20 모두 −1.0 과 0 사이 (용량비 0.5). 지금 식의 −1.45·−1.03 (시드 1~3) 보다 약함. 평균은 ±0.5 안.
+ b) N 의 총용량이 지금 식의 N 보다 큰 건이 30% 이상. 용량 400 단계가 쓰이는 건이 10% 이상.
+ c) Data-DR (0.3) 이 N 과 다른 결정을 내는 비율이 지금 식 (31~38%) 보다 높음.
+ d) d = 0.3 에서 Data-DR (0.3) − N 평균은 여전히 0 이상.
+ 기각 기준: a) 꼬리가 두 표본 크기 모두 −1.0 이하 (가격 기준에서도 약해지지 않음) 또는 두 표본 크기 모두 0 초과 (우위가 사라짐). b) 총용량이 큰 건 30% 미만. c) 다른 비율이 31% 미만. d) 평균 < 0.
+EOF
+cp cf_predictions.txt /c/Users/user/robust_bilevel_network_games/docs/nz_location_takeorpay_scripts/ && for s in 1 2 3 4 5 6 7 8 9 10; do for g in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do echo "dwpl75 $g $s"; done; done > dwP_list.txt && cp onW_list.txt onWP_list.txt && wc -l dwP_list.txt onWP_list.txt && python - <<'EOF'
+import io
+p = "agg_onW.py"; s = io.open(p, encoding="utf-8").read()
+a = 'scratchpad/geo/on/"'
+assert s.count(a) == 1
+s = s.replace(a, 'scratchpad/geo/" + os.environ.get("AO_DIR", "on") + "/"')
+io.open(p, "w", encoding="utf-8", newline="\n").write(s)
+EOF
+grep -n "AO_DIR" agg_onW.py | cut -c1-80

@@ -1,0 +1,16 @@
+cd /c/Users/user/AppData/Local/Temp/claude/C--Users-user-robust-bilevel-network-games/52fc5b93-ef5c-4aee-815c-8f3e7523e9c7/scratchpad && julia --startup-file=no -e 'ex = Meta.parseall(read(ARGS[1], String)); bad = [a for a in ex.args if a isa Expr && a.head in (:error, :incomplete)]; println(isempty(bad) ? "parse ok" : bad)' geo/geo_screen2.jl && cat > geo/pick_cities.py << 'EOF'
+# 도시 조합 뽑기 (2026-11-08): SGB128 에서 15 도시를 무작위로 (시드 g), 그중 A 2 곳도 무작위. 환경변수 줄을 출력.
+#   kuhn 이면 Yanıkoğlu–Kuhn 15 도시 + A = Saint Louis·San Jose (재현 확인용).
+import random, sys
+R = "C:/Users/user/robust_bilevel_network_games/nonzero_sum/data/sgb128/sgb128_name.txt"
+names = [l.strip() for l in open(R, encoding="utf-8") if l.strip() and not l.startswith("#")]
+g = sys.argv[1]
+if g == "kuhn":
+    K = ["Toronto, ON", "San Antonio, TX", "San Diego, CA", "San Jose, CA", "San Francisco, CA", "Winnipeg, MB", "Washington, DC", "Vancouver, BC",
+         "Seattle, WA", "Tucson, AZ", "Sacramento, CA", "Tulsa, OK", "Wichita, KS", "Saint Louis, MO", "Toledo, OH"]
+    assert all(k in names for k in K); C, A = K, ["Saint Louis, MO", "San Jose, CA"]
+else:
+    rng = random.Random(int(g)); C = rng.sample(names, 15); A = rng.sample(C, 2)
+print(f'GEO_CITIES="{";".join(C)}" GEO_A="{";".join(A)}"')
+EOF
+python -I -X utf8 geo/pick_cities.py kuhn; for g in 1 2 3; do python -I -X utf8 geo/pick_cities.py $g | cut -c1-200; done

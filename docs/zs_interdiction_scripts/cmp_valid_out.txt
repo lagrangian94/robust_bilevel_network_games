@@ -1,0 +1,62 @@
+pair                 n  same x   exact gap>0.5%   ours-LB %% (median, min, max)   ours-UB %% (max)   inside [LB-1e-4, UB+1e-4]
+N      vs nominal    25  18/25    0                -0.000 -15.915  +0.000           +0.000           16/25
+D0.1   vs datadr     25  18/25    0                -0.001 -12.413  +0.000           +0.000           8/25
+D0.3   vs datadr     25  21/25    0                -0.001 -19.186  +0.000           +0.000           10/25
+C0.1   vs menu       25  18/25    0                -0.000 -13.092  +0.002           +0.000           15/25
+C0.2   vs menu       25  20/25    0                -0.000 -20.805  +0.000           +0.000           17/25
+C0.3   vs menu       25  18/25    3                -0.000 -23.878  +0.261           +0.000           18/25
+C0.1   vs product    25  18/25    0                -0.000 -13.092  +0.002           +0.000           15/25
+C0.3   vs product    25  18/25    2                -0.000 -23.878  +0.002           +0.000           17/25
+
+decisions that differ (ours | exact; our value; exact LB, UB, status; our value of the exact decision minus ours, %; for C a lower bound of that value)
+  N     nominal  abilene      s2   ours 7;26    10.065255 | exact 15;26   LB 10.548497 UB 10.548497 Optimal  gap 0.00% | ours at exact x +4.801%
+  N     nominal  polska       s1   ours 33;34   12.149442 | exact 13;34   LB 13.459215 UB 13.492984 Stalled  gap 0.25% | ours at exact x +10.781%
+  N     nominal  polska       s4   ours 33;34   15.355489 | exact 18;34   LB 18.261775 UB 18.307434 Stalled  gap 0.25% | ours at exact x +18.927%
+  N     nominal  nobel_us     s3   ours 9;20    9.649873 | exact 20;25   LB 9.649873 UB 9.668300 Stalled  gap 0.19% | ours at exact x +0.000%
+  N     nominal  sioux_falls  s42  ours 72;73   13.668746 | exact 35;73   LB 15.644618 UB 15.644618 Optimal  gap 0.00% | ours at exact x +14.455%
+  N     nominal  sioux_falls  s3   ours 72;73   12.057612 | exact 51;73   LB 13.074374 UB 13.124036 Stalled  gap 0.38% | ours at exact x +8.433%
+  N     nominal  sioux_falls  s4   ours 72;73   19.076497 | exact 51;72   LB 21.271321 UB 21.271321 Optimal  gap -0.00% | ours at exact x +11.505%
+  D0.1  datadr   abilene      s2   ours 7;26    10.357911 | exact 15;26   LB 11.825837 UB 11.825787 Optimal  gap -0.00% | ours at exact x +14.172%
+  D0.1  datadr   abilene      s3   ours 7;26    9.676296 | exact 8;20    LB 9.938291 UB 9.975231 Stalled  gap 0.37% | ours at exact x +2.708%
+  D0.1  datadr   polska       s1   ours 33;34   13.619054 | exact 13;34   LB 15.408590 UB 15.475669 Stalled  gap 0.44% | ours at exact x +13.139%
+  D0.1  datadr   polska       s4   ours 33;34   17.303657 | exact 28;34   LB 19.696238 UB 19.794475 Stalled  gap 0.50% | ours at exact x +13.827%
+  D0.1  datadr   sioux_falls  s42  ours 72;73   16.195162 | exact 54;72   LB 17.285249 UB 17.285182 Optimal  gap -0.00% | ours at exact x +6.731%
+  D0.1  datadr   sioux_falls  s3   ours 72;73   12.678757 | exact 51;73   LB 13.389197 UB 13.448655 Stalled  gap 0.44% | ours at exact x +5.602%
+  D0.1  datadr   sioux_falls  s4   ours 72;73   22.109564 | exact 51;72   LB 23.339523 UB 23.339523 Optimal  gap 0.00% | ours at exact x +5.563%
+  D0.3  datadr   abilene      s1   ours 7;26    10.206700 | exact 15;26   LB 10.206700 UB 10.206700 Optimal  gap 0.00% | ours at exact x +0.000%
+  D0.3  datadr   abilene      s2   ours 7;26    10.943221 | exact 26;28   LB 13.541236 UB 13.541236 Optimal  gap -0.00% | ours at exact x +23.741%
+  D0.3  datadr   abilene      s3   ours 7;26    9.840000 | exact 8;20    LB 10.447498 UB 10.484277 Stalled  gap 0.35% | ours at exact x +6.172%
+  D0.3  datadr   nobel_us     s3   ours 20;25   10.733869 | exact 9;20    LB 10.733868 UB 10.757865 Stalled  gap 0.22% | ours at exact x +0.000%
+  C0.1  menu     abilene      s2   ours 7;26    10.357911 | exact 15;26   LB 11.918195 UB 11.921373 Optimal  gap 0.03% | ours at exact x +14.172%
+  C0.1  menu     abilene      s3   ours 7;26    9.735474 | exact 8;20    LB 9.956415 UB 10.005857 Stalled  gap 0.50% | ours at exact x +2.083%
+  C0.1  menu     polska       s1   ours 33;34   13.619054 | exact 13;34   LB 15.468246 UB 15.503920 Stalled  gap 0.23% | ours at exact x +13.139%
+  C0.1  menu     polska       s4   ours 33;34   17.443636 | exact 22;33   LB 19.916456 UB 20.015564 Stalled  gap 0.50% | ours at exact x +14.176%
+  C0.1  menu     sioux_falls  s42  ours 72;73   16.195162 | exact 54;72   LB 17.308266 UB 17.308266 Optimal  gap 0.00% | ours at exact x +6.731%
+  C0.1  menu     sioux_falls  s3   ours 72;73   12.893547 | exact 51;73   LB 13.392571 UB 13.453262 Stalled  gap 0.45% | ours at exact x +3.843%
+  C0.1  menu     sioux_falls  s4   ours 72;73   22.109564 | exact 51;72   LB 23.339411 UB 23.339523 Optimal  gap 0.00% | ours at exact x +5.563%
+  C0.2  menu     abilene      s2   ours 7;26    10.650566 | exact 15;26   LB 13.448466 UB 13.479299 Stalled  gap 0.23% | ours at exact x +11.034%
+  C0.2  menu     abilene      s3   ours 7;26    10.064473 | exact 8;20    LB 10.801726 UB 10.848855 Stalled  gap 0.44% | ours at exact x -1.254%
+  C0.2  menu     polska       s1   ours 33;34   15.644750 | exact 18;33   LB 17.539189 UB 17.539189 Optimal  gap 0.00% | ours at exact x -0.501%
+  C0.2  menu     polska       s4   ours 33;34   20.087893 | exact 22;33   LB 20.718945 UB 20.821089 Stalled  gap 0.49% | ours at exact x -0.853%
+  C0.2  menu     sioux_falls  s3   ours 72;73   13.764428 | exact 51;73   LB 13.846545 UB 13.854053 Optimal  gap 0.05% | ours at exact x -2.727%
+  C0.3  menu     abilene      s42  ours 27;28   15.647195 | exact 5;11    LB 15.876698 UB 16.084671 Stalled  gap 1.31% | ours at exact x -17.860%
+  C0.3  menu     abilene      s2   ours 7;26    10.943221 | exact 19;26   LB 14.375917 UB 14.419466 Stalled  gap 0.30% | ours at exact x +18.061%
+  C0.3  menu     abilene      s3   ours 7;26    12.685968 | exact 8;26    LB 12.982439 UB 12.998465 Stalled  gap 0.12% | ours at exact x -18.308%
+  C0.3  menu     polska       s2   ours 3;18    17.734833 | exact 28;34   LB 17.766900 UB 18.047345 Stalled  gap 1.58% | ours at exact x -15.505%
+  C0.3  menu     polska       s4   ours 7;18    21.378569 | exact 22;33   LB 21.507124 UB 21.599933 Stalled  gap 0.43% | ours at exact x -6.839%
+  C0.3  menu     nobel_us     s4   ours 9;33    17.475171 | exact 20;33   LB 17.475169 UB 17.539879 Stalled  gap 0.37% | ours at exact x -5.069%
+  C0.3  menu     sioux_falls  s3   ours 72;73   14.540415 | exact 51;73   LB 14.920322 UB 14.945650 Stalled  gap 0.17% | ours at exact x -7.918%
+  C0.1  product  abilene      s2   ours 7;26    10.357911 | exact 15;26   LB 11.918195 UB 11.921469 Optimal  gap 0.03% | ours at exact x +14.172%
+  C0.1  product  abilene      s3   ours 7;26    9.735474 | exact 8;20    LB 9.956415 UB 10.003911 Stalled  gap 0.48% | ours at exact x +2.083%
+  C0.1  product  polska       s1   ours 33;34   13.619054 | exact 13;34   LB 15.468246 UB 15.511913 Stalled  gap 0.28% | ours at exact x +13.139%
+  C0.1  product  polska       s4   ours 33;34   17.443636 | exact 22;33   LB 19.916456 UB 20.015649 Stalled  gap 0.50% | ours at exact x +14.176%
+  C0.1  product  sioux_falls  s42  ours 72;73   16.195162 | exact 54;72   LB 17.308266 UB 17.308266 Optimal  gap -0.00% | ours at exact x +6.731%
+  C0.1  product  sioux_falls  s3   ours 72;73   12.893547 | exact 51;73   LB 13.404128 UB 13.459297 Stalled  gap 0.41% | ours at exact x +3.843%
+  C0.1  product  sioux_falls  s4   ours 72;73   22.109564 | exact 51;72   LB 23.339520 UB 23.339523 Optimal  gap 0.00% | ours at exact x +5.563%
+  C0.3  product  abilene      s42  ours 27;28   15.647195 | exact 5;11    LB 15.876698 UB 16.168600 Stalled  gap 1.84% | ours at exact x -17.860%
+  C0.3  product  abilene      s2   ours 7;26    10.943221 | exact 19;26   LB 14.375918 UB 14.419466 Stalled  gap 0.30% | ours at exact x +18.061%
+  C0.3  product  abilene      s3   ours 7;26    12.685968 | exact 8;26    LB 12.982439 UB 13.000246 Stalled  gap 0.14% | ours at exact x -18.308%
+  C0.3  product  polska       s2   ours 3;18    17.734833 | exact 28;34   LB 17.952111 UB 18.262754 WallTimeLimit gap 1.73% | ours at exact x -15.505%
+  C0.3  product  polska       s4   ours 7;18    21.378569 | exact 22;33   LB 21.507123 UB 21.556797 Stalled  gap 0.23% | ours at exact x -6.839%
+  C0.3  product  nobel_us     s4   ours 9;33    17.475171 | exact 20;33   LB 17.475170 UB 17.514066 Stalled  gap 0.22% | ours at exact x -5.069%
+  C0.3  product  sioux_falls  s3   ours 72;73   14.540415 | exact 51;73   LB 14.920322 UB 14.960952 Stalled  gap 0.27% | ours at exact x -7.918%

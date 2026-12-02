@@ -1,0 +1,16 @@
+('N', '_nominal') 23 worst ours-LB -0.0016% sioux_falls 1 max ours-UB 0.0000% n below LB by >0.01%: 0
+('D0.1', '_datadr') 24 worst ours-LB -0.0028% sioux_falls 1 max ours-UB 0.0000% n below LB by >0.01%: 0
+('D0.3', '_datadr') 24 worst ours-LB -1.8907% polska 4 max ours-UB 0.0000% n below LB by >0.01%: 2
+('C0.1', '') 24 worst ours-LB -0.0008% polska 2 max ours-UB 0.0000% n below LB by >0.01%: 0
+('C0.2', '') 24 worst ours-LB -0.0017% sioux_falls 4 max ours-UB 0.0000% n below LB by >0.01%: 0
+('C0.3', '') 23 worst ours-LB -1.1060% grid5x5 2 max ours-UB 0.0000% n below LB by >0.01%: 2
+('C0.1', '_product') 24 worst ours-LB -0.0015% polska 2 max ours-UB 0.0000% n below LB by >0.01%: 0
+('C0.3', '_product') 23 worst ours-LB -1.1060% grid5x5 2 max ours-UB 0.0000% n below LB by >0.01%: 3
+same decision, ours below exact LB by more than 0.01%:
+   ('D0.3', '_datadr') polska 4 28;34 ours 20.554734 LB 20.950854 UB 21.055519 Stalled  ours-LB -1.891%
+   ('D0.3', '_datadr') grid5x5 3 29;33 ours 39.962600 LB 40.224435 UB 40.359853 Stalled  ours-LB -0.651%
+   ('C0.3', '') abilene 42 5;11 ours 15.861930 LB 15.876698 UB 16.084671 Stalled  ours-LB -0.093%
+   ('C0.3', '') grid5x5 2 25;37 ours 28.402019 LB 28.719668 UB 28.795024 Stalled  ours-LB -1.106%
+   ('C0.3', '_product') abilene 42 5;11 ours 15.861930 LB 15.876698 UB 16.168600 Stalled  ours-LB -0.093%
+   ('C0.3', '_product') polska 2 28;34 ours 17.766666 LB 17.952111 UB 18.262754 WallTimeLimit  ours-LB -1.033%
+   ('C0.3', '_product') grid5x5 2 25;37 ours 28.402019 LB 28.719666 UB 28.795024 Stalled  ours-LB -1.106%
