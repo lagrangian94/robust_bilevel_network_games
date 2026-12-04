@@ -108,3 +108,18 @@ grep "^== " C:/Users/user/robust_bilevel_network_games/output/zs_rad/lane_*.out 
 | main | eb15196, fd02fb4 | md 11.44 Ours r 0.1·0.3 결과, r 0.2 재실행 대기 |
 | main | 289dee4 | 입지 시드 인자, zero-sum 상자 (`gen_zs.py` ZBOX), `run_zs_bd.jl`, `zs_rad_queue.sh`, 상자 시험 |
 | main | 2d9c8e5 | 기계마다 한 번에 한 판으로 바꾼 기록 |
+| main | 4ba73ee | 이 현황 문서, 서버 grb g8 r 0.1 재실행 대기 |
+| main | 88db5ce, 19ee82b | 실험 규칙 문서 `docs/experiment_rules.md` (OR 논문 원칙 A, 지금 빈 곳 B, 운영 규칙 C) |
+
+## 6. 12-04 저녁에 더한 것
+
+- **실험 규칙 문서** `docs/experiment_rules.md`. 사용자 "실험 돌릴 때 지켜야 할 규칙", "OR 논문 실험 맥락에서". A = OR 계산 실험 원칙 12 개 (Crowder–Dembo–Mulvey 1979, Barr 등 1995, Johnson 2002, Dolan–Moré 2002, Sadana–Delage 2023), B = 지금 실험의 빈 곳 8 개, C = 운영 규칙 36 개. 새 세션은 실험 전에 이것도 읽을 것.
+- **결정: 일반 솔버 비교는 작은 인스턴스만** (사용자 "그건 작은 인스턴스만 ㅇㅇ", 규칙 문서 B4). Sadana 의 Table 5 처럼 무작위 입지 L4 (|X| 16)·L3 (|X| 64) 시드 1~10, S = 10, r = 0.2, TL 600 s 에서 두 판을 더한다.
+
+| 더할 방법 | 뜻 | 구현 | 상태 |
+|---|---|---|---|
+| Benders + Gurobi oracle | 알고리즘 × oracle 2×2 의 빈 칸 (belief cut 켬, 예전 BD-G 는 belief cut 없음) | `run_loc_tkp_L.jl` 의 `LT_ORACLE=omega_grb` (있음) | 큐 전 |
+| Gurobi 로 직접 | 범용 솔버 기준 | 후보: 값함수 정식화 (`nonzero_sum/lab_vf_form.jl`, S ≥ 5 에서 한계로 기록됨) 또는 BD-KKT (`nz_bd_kkt.jl`, Benders 안의 KKT 단일 수준 subproblem). 어느 것을 "직접" 으로 쓸지 정해야 함 | 정의 미정 |
+
+  - 무작위 행은 이 PC 12 스레드에서 돌았으므로 같은 PC 에서, zero-sum 큐가 끝난 뒤 (12-07 무렵) 돌린다. 20 인스턴스 × 2 방법 × 600 s 이하라 길어야 약 7 시간.
+  - 이 판들에 걸리는 코드 작업 (허락 필요, 계획 v2 의 C1~C3): Benders 반응 프리솔브에 시간 제한 없음 (L3 시드 7 이 600 s 제한에 30,001 s), `run_loc_tkp.jl` 의 `max_iter` 기본 500, Gurobi oracle 의 `ObjectiveBound` 읽기 오류 (L3 시드 3).
