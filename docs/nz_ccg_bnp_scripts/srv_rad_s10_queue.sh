@@ -8,7 +8,9 @@
 #   스레드: abb -t 12,1 (혼자 먼저), grb -t 16,1 (r = 0.2 grb 판과 같음), bd -t 12,1 + LT_WORKERS 11. grb 와 bd 는 abb 가 끝난 뒤 동시에 돈다
 #     (사용자 "스레드 수는 냅두고"). 도는 동안 1 분 부하를 기록한다.
 #   작업 폴더 ~/rbng_runs/radq, 로그 loc_g<지리>_r<반지름>_<방법>.log.
-#   사용: bash srv_rad_s10_queue.sh abb|grb|bd "0.1 0.3" [지리 ...]
+#   2026-12-04 시드 인자 (사용자 "수요시드 여러개 주면 되는 거", "둘 다 진행"): 환경 변수 SEED (기본 1, loc_tkp_s20.jl 은 1~4) 를
+#     ccgbp 에는 SEED, Benders 에는 LT_SEEDS 로 넘긴다. SEED ≠ 1 이면 로그·줄 출력 이름에 _s<시드> 를 붙인다 (시드 1 은 예전 이름 그대로).
+#   사용: [SEED=2] bash srv_rad_s10_queue.sh abb|grb|bd "0.1 0.3" [지리 ...]
 #         bash srv_rad_s10_queue.sh chain "0.1 0.3" [지리 ...]   (abb 를 모두 돈 뒤 grb·bd 를 동시에)
 set -u
 SELF=$(readlink -f "$0")
@@ -18,13 +20,14 @@ J=$HOME/.juliaup/bin/julia; WTO=$RB/wt_orc; WTS=$RB/wt_s20
 mode=${1:-}; RADS=${2:-}
 [ -n "$mode" ] && [ -n "$RADS" ] || { echo "사용: abb|grb|bd|chain \"반지름 목록\" [지리 ...]"; exit 1; }
 shift 2; GEOS=${*:-"1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"}
+SEED=${SEED:-1}; if [ "$SEED" = 1 ]; then SFX=""; else SFX="_s$SEED"; fi; export SEED
 
 if [ "$mode" = chain ]; then
-    echo "chain 시작 $(date +%m-%d_%H:%M) 반지름 [$RADS] 지리 [$GEOS]"
-    bash "$SELF" abb "$RADS" $GEOS > "$W/lane_abb.out" 2>&1
+    echo "chain 시작 $(date +%m-%d_%H:%M) 반지름 [$RADS] 지리 [$GEOS] 시드 $SEED"
+    bash "$SELF" abb "$RADS" $GEOS > "$W/lane_abb$SFX.out" 2>&1
     echo "abb 끝 $(date +%m-%d_%H:%M), grb·bd 동시 시작"
-    bash "$SELF" grb "$RADS" $GEOS > "$W/lane_grb.out" 2>&1 &
-    bash "$SELF" bd "$RADS" $GEOS > "$W/lane_bd.out" 2>&1 &
+    bash "$SELF" grb "$RADS" $GEOS > "$W/lane_grb$SFX.out" 2>&1 &
+    bash "$SELF" bd "$RADS" $GEOS > "$W/lane_bd$SFX.out" 2>&1 &
     wait
     echo "CHAIN DONE $(date +%m-%d_%H:%M)"
     exit 0
@@ -57,12 +60,12 @@ run() {
     grep -E "^RESULT" "$tag.log" | cut -c1-360
 }
 
-echo "시작 $mode $(date +%m-%d_%H:%M) 반지름 [$RADS] 지리 [$GEOS] 스레드 $NT 코드 [$CODE]"
+echo "시작 $mode $(date +%m-%d_%H:%M) 반지름 [$RADS] 지리 [$GEOS] 시드 $SEED 스레드 $NT 코드 [$CODE]"
 for r in $RADS; do
     for g in $GEOS; do
         case $mode in
-            abb|grb) run loc_g${g}_r${r}_$mode GEO=$g S=10 TL=3600 R=$r ORACLE=$mode GRB_CFG= ;;
-            bd)      run loc_g${g}_r${r}_bd LT_G=$g LT_S=10 LT_SEEDS=1 LT_MODEL=coupled LT_R=$r LT_LAMBDA=1e4 LT_TL=3600 LT_WORKERS=11 ;;
+            abb|grb) run loc_g${g}_r${r}${SFX}_$mode GEO=$g S=10 SEED=$SEED TL=3600 R=$r ORACLE=$mode GRB_CFG= ;;
+            bd)      run loc_g${g}_r${r}${SFX}_bd LT_G=$g LT_S=10 LT_SEEDS=$SEED LT_MODEL=coupled LT_R=$r LT_LAMBDA=1e4 LT_TL=3600 LT_WORKERS=11 ;;
         esac
     done
     echo "RADIUS $r DONE $(date +%m-%d_%H:%M)"

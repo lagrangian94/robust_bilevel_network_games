@@ -5,7 +5,9 @@
 #   블록 LP 의 g < 0 McCormick 은 2026-11-28 부터 저장소 판 (nz_belief_ccg.jl) 을 씀.
 #   입지 전용 부분 바꿈: 거점 = 호 (K = 1), 이웃·씨앗점·선형 최소 (linmin) 가 카디널리티 (meta[:omp_card]) 를 지킴, HUCAP 끔 (입지 전용),
 #     상자 없음 (TV 만, 탐색의 상자는 [0, 1]), x 출력은 호 번호, RESULT 에 net·seed·ε·β·δ·λᵁ.
-#   환경 변수 (기본): NET abilene, ZSEED 42, ZGAMMA 2 (차단 호 수 상한 γ, w = 0.5 γ median 도 따라감, 2026-11-28 추가), S 10, ZEPS 0.3, ZBETA 0.4, ZDELTA 0.1, LAMU 1e4 (ccgbp 와 같은 이름, oracle·모형 λᵁ), 나머지는 ccgbp.jl 과 같음.
+#   2026-12-04 (사용자 "반지름 세 값", "둘 다 진행"): ZBOX = 1 이면 nz_set_box! 로 볼마다 |q_s − q̂_s| ≤ ε/√S 상자 (가치 실험 main3 의 U(r) 와 같음).
+#     기본 ZBOX = 0 은 예전 판 그대로. 상자는 build_nz_omega (α-B&B·Gurobi Ω) 와 블록 생성기 (meta[:box]) 가 읽는다. RESULT 에 box 열 추가.
+#   환경 변수 (기본): NET abilene, ZSEED 42, ZGAMMA 2 (차단 호 수 상한 γ, w = 0.5 γ median 도 따라감, 2026-11-28 추가), S 10, ZEPS 0.3, ZBETA 0.4, ZDELTA 0.1, ZBOX 0, LAMU 1e4 (ccgbp 와 같은 이름, oracle·모형 λᵁ), 나머지는 ccgbp.jl 과 같음.
 #   사용: python gen_zs.py [출력 경로]
 import re, sys
 here = __file__.rsplit('\\', 1)[0] if '\\' in __file__ else __file__.rsplit('/', 1)[0]
@@ -30,6 +32,7 @@ using Statistics
 const NET = get(ENV, "NET", "abilene"); const ZSEED = parse(Int, get(ENV, "ZSEED", "42"))
 const ZGAMMA = parse(Int, get(ENV, "ZGAMMA", "2"))
 const ZEPS = parse(Float64, get(ENV, "ZEPS", "0.3")); const ZBETA = parse(Float64, get(ENV, "ZBETA", "0.4")); const ZDELTA = parse(Float64, get(ENV, "ZDELTA", "0.1"))
+const ZBOX = get(ENV, "ZBOX", "0"); ZBOX in ("0", "1") || error("ccgbp_zs: ZBOX = 0 | 1")
 "run_nig_coupled_scaling.jl 의 make_network·인스턴스 규칙과 같음 (grid5x5 구조는 seed 42 고정, 용량·v 는 ZSEED)"
 function zs_instance(S, lamU)
     if NET == "grid5x5"
@@ -56,7 +59,9 @@ function zs_instance(S, lamU)
     # linmin 의 탐욕이 정확하려면 카디널리티 집합이 서로 겹치지 않아야 함 (전체 상한 γ 와 함께 laminar matroid)
     length(card) == 2 && !isempty(intersect(card[1][1], card[2][1])) && error("zs_instance: source·sink 집합이 겹침 (linmin 탐욕이 정확하지 않음)")
     nd0.meta[:omp_card] = card; nd0.meta[:network] = NET; nd0.meta[:w] = w; nd0.meta[:K] = 1; nd0.meta[:nB] = nd0.nx
-    return nz_with_delta(nd0, ZDELTA), td
+    ndz = nz_with_delta(nd0, ZDELTA)
+    ZBOX == "1" && nz_set_box!(ndz)      # gen_zs.py 2026-12-04: 볼마다 폭 ε/√S 상자
+    return ndz, td
 end
 zs_xstr(nd, z) = "{" * join(string.(findall(>(0.5), z)), ";") * "}"
 "x 가 X 의 점인가 (카디널리티 γ, 차단 가능 호, source/sink cut)"
@@ -75,8 +80,8 @@ lines = t.split('\n')
 ix = [i for i, l in enumerate(lines) if l.startswith('nd = make_loc_tkp(')]
 assert len(ix) == 1, ix
 lines[ix[0]] = ('nd, td_zs = zs_instance(parse(Int, envf("S", "10")), LAMU)\n'
-                '@printf("  [zero-sum] net %s, seed %d, S %d, 호 %d (차단 가능 %d), γ %d, w %.4f, ε̂ = ε̃ = %.2f, β %.2f, δ %.3f, λᵁ %.1e, 카디널리티 %s\\n", '
-                'NET, ZSEED, nd.S, nd.nx, count(nd.x_allowed), nd.gamma, nd.meta[:w], ZEPS, ZBETA, ZDELTA, LAMU, string([(length(a), b) for (a, b) in nd.meta[:omp_card]]))')
+                '@printf("  [zero-sum] net %s, seed %d, S %d, 호 %d (차단 가능 %d), γ %d, w %.4f, ε̂ = ε̃ = %.2f, β %.2f, δ %.3f, 상자 %s, λᵁ %.1e, 카디널리티 %s\\n", '
+                'NET, ZSEED, nd.S, nd.nx, count(nd.x_allowed), nd.gamma, nd.meta[:w], ZEPS, ZBETA, ZDELTA, haskey(nd.meta, :box) ? "켬" : "끔", LAMU, string([(length(a), b) for (a, b) in nd.meta[:omp_card]]))')
 t = '\n'.join(lines)
 
 # (4) HUCAP 은 입지 전용
@@ -146,8 +151,8 @@ t = t[:i_eol + 1] + zs_orc + t[i_eol + 1:]
 t = t.replace("loc_tkp_xstr(nd, ", "zs_xstr(nd, ")
 t = rep(t, '@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "grb" ? "_grb" : "")',   # 2026-11-30 ccgbp 의 SEED 접미사 (f24e730) 에 맞춤
         '@sprintf("orcl_calls_zs_%s_s%d_g%d_S%d%s.jls", NET, ZSEED, ZGAMMA, S, ORACLE == "grb" ? "_grb" : "")')
-t = rep(t, '@printf("RESULT ccgbp g=%d status=', '@printf("RESULT ccgbp_zs net=%s seed=%d gamma=%d eps=%.2f beta=%.2f delta=%.3f lamU=%.0e status=')
-t = rep(t, '        GEO, status, xbest == 0 ?', '        NET, ZSEED, ZGAMMA, ZEPS, ZBETA, ZDELTA, LAMU, status, xbest == 0 ?')
+t = rep(t, '@printf("RESULT ccgbp g=%d status=', '@printf("RESULT ccgbp_zs net=%s seed=%d gamma=%d eps=%.2f beta=%.2f delta=%.3f box=%s lamU=%.0e status=')
+t = rep(t, '        GEO, status, xbest == 0 ?', '        NET, ZSEED, ZGAMMA, ZEPS, ZBETA, ZDELTA, ZBOX, LAMU, status, xbest == 0 ?')
 assert 'loc_tkp_xstr' not in t
 open(out, 'w', encoding='utf-8', newline='\n').write(t)
 print('ok', out)
