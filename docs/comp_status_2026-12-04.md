@@ -1,4 +1,4 @@
-# 계산 성능 실험 현황 (2026-12-04 17:00 기준)
+# 계산 성능 실험 현황 (2026-12-04 17:00 기준, 22:30 에 7 절 더함)
 
 새 세션이 이어받기 위한 문서다. 사용자 요청: "지금까지 상황 엠디에 넣어바".
 계획의 배경 (Sadana–Delage 표 구조, v2 계획) 은 `docs/final_computational_plan_2026-12-04.md`, 판별 세부는 `docs/nz_ccg_bnp_2026-11-23.md` 11.44 절 (입지) 과 `docs/zs_ccg_bnp_2026-11-28.md` 9 절 (zero-sum) 에 있다.
@@ -16,6 +16,7 @@
 | 시드 | 수요 난수는 `MersenneTwister(hash((4242, seed)))` 라 시드 하나 안에서 15 지리가 같은 Z·E 를 쓴다. 사용자: "먼상관이야, 수요시드 여러개 주면 되는 거". 다시 제기하지 말 것 → Ours 만 시드 2 추가 |
 | zero-sum | 반지름 세 값으로 ("반지름 세 값"), 가치 실험 50 개 인스턴스, 상자 켬. "둘 다 진행" |
 | 기계 | **시간을 재는 판은 기계마다 한 번에 한 판** ("서버에선 하나씩만 풀어야지"). 동시에 돌던 판은 `_overlap` 으로 빼고 다시 돈다 |
+| 같은 기계 | **원고 계산 표는 모두 서버 한 대에서** ("애초에 이 PC 로 돌리면 안 되지, 실험은 같은 머신에서 돌려야 되는데", 22:00). zero-sum 큐를 PC 에서 멈추고 서버로 옮김 (7 절) |
 | 빼 둔 것 | 가치 절 국소 탐색 인증 (계획 v2 의 T-C) 은 "일단 빼고" |
 
 ## 2. 원고 표 틀 (v3)
@@ -38,11 +39,11 @@
 - 지리 r = 0.3 의 못 푼 하나 (지리 10, 간격 0.713%) 는 oracle 인증 병목 (같은 x 에 oracle 6 번 3,452 s). S = 20 의 TL 지리 2·14 와 같은 모양.
 - 지리 인스턴스는 가치 실험과 지리는 같고 시나리오 추출이 다르다 (Julia 1.11 해시 고정판 `loc_tkp_s20.jl`). 원고 빨간 메모로 남아 있음.
 
-**표 2 zero-sum (`tab:computational`, 이 PC).** 집합 = 가치 실험 main3 (TV ε̂ = ε̃ = r ∩ 상자 r/√S, δ = r/3, β = 0.4), λᵁ = 10⁴, TL 3,600 s.
+**표 2 zero-sum (`tab:computational`, 서버. 22:00 에 PC 에서 옮김, 7 절).** 집합 = 가치 실험 main3 (TV ε̂ = ε̃ = r ∩ 상자 r/√S, δ = r/3, β = 0.4), λᵁ = 10⁴, TL 3,600 s.
 
 | 행 | γ | S | r | 인스턴스 | 방법 | 상태 |
 |---|---|---|---|---|---|---|
-| 주 표 | 2 | 10 | 0.1·0.2·0.3 | 다섯 망 × 시드 42·1~9 (가치 실험 50 개) | 세 방법 | Ours 도는 중 (r = 0.1 21 판 모두 Optimal) |
+| 주 표 | 2 | 10 | 0.1·0.2·0.3 | 다섯 망 × 시드 42·1~9 (가치 실험 50 개) | 세 방법 | 서버 입지 큐 뒤 대기 (PC 예비 판: Ours r = 0.1 50/50 Optimal) |
 | 크기 1 | 3 | 10 | 0.2 | 다섯 망 × 시드 42·1~4 | 세 방법 | 대기 |
 | 크기 2 | 3 | 20 | 0.2 | 다섯 망 × 시드 42·1~4 | Ours | 대기 |
 
@@ -67,24 +68,14 @@
 - 큐 스크립트: 서버 `srv_rad_s10_queue.sh` (지금 도는 grb 줄이 읽는 중, **덮어쓰지 말 것**), `srv_rad_s10_queue_seed.sh` (= 저장소 `docs/nz_ccg_bnp_scripts/srv_rad_s10_queue.sh` 최신판, SEED 인자). 코드: abb·grb = `wt_orc` c62dccf, bd = `wt_s20` f24e730.
 - **pkill -f 주의:** 대기 실행의 명령줄에 스크립트 이름이 들어 있어 `pkill -f "srv_rad_s10_queue.sh bd"` 같은 패턴이 대기 실행과 ssh 셸까지 죽인다. PID 로 죽이거나 `[s]rv_...` 패턴을 쓸 것.
 
-**이 PC (`output/zs_rad`, gitignore).**
-- 지금: Ours 줄 (bash PID 6316, `zs_rad_queue.sh abb`, `lane_abb.out`). 15:43 시작.
-- 다음: 대기 실행이 PID 6316 이 끝나면 grb → bd 를 하나씩 돌린다 (`seq_wait.out`, `lane_grb.out`, `lane_bd.out`). **이 대기 실행은 이 Claude 세션의 백그라운드 작업이다.** 세션이 닫혀 멈추면 손으로 이어 돌린다.
+**서버 7 번 (zero-sum, 22:30 에 걸어 둠).** 대기 3556301 이 PID 3253756 이 끝나고 내 Julia 가 없을 때 `srv_zs_rad_queue.sh all` (abb → grb → bd 차례로) 을 시작한다. 기록 `~/rbng_runs/zs_rad/zs_rad_chain.out`, `lane_{abb,grb,bd}.out`. 코드 = worktree `wt_zs` (b35f87c).
 
-```
-cd C:/Users/user/robust_bilevel_network_games/output/zs_rad
-bash ../../docs/nz_ccg_bnp_scripts/zs_rad_queue.sh grb > lane_grb.out 2>&1
-bash ../../docs/nz_ccg_bnp_scripts/zs_rad_queue.sh bd > lane_bd.out 2>&1
-```
-
-- `zs_rad_queue.sh` 는 RESULT 가 있는 로그를 건너뛰므로 멈춘 뒤 다시 돌려도 이어진다. **Ours 줄이 읽는 중이라 이 파일을 고치지 말 것.**
-- 도는 동안 이 PC 에서 다른 무거운 실험 금지.
+**이 PC.** 도는 판 없음. zero-sum 줄은 22:00 에 멈췄다 (7 절). `output/zs_rad` 의 판은 예비 판으로만 쓴다.
 
 **현황 확인 명령.**
 
 ```
-ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out | tail; pgrep -af "[k]ill -0"'
-grep "^== " C:/Users/user/robust_bilevel_network_games/output/zs_rad/lane_*.out | tail
+ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs/zs_rad/lane_*.out | tail; pgrep -af "[k]ill -0"'
 ```
 
 로그를 저장소에 옮길 때는 라이선스 줄 (`WLS|LicenseID|registered to|^Set parameter|^Academic`) 을 지운다.
@@ -132,3 +123,14 @@ grep "^== " C:/Users/user/robust_bilevel_network_games/output/zs_rad/lane_*.out 
   - C1 호출 쪽·C2 `nonzero_sum/run_loc_tkp.jl`: 인스턴스마다 마감 = 시작 + TL 을 프리솔브에 넘기고 (남은 시간이 없으면 건너뜀), `max_iter = 10^7`. **서버 bd 큐의 sed (`time_limit=TL,` 뒤에 max_iter 를 넣음) 는 고정 worktree `wt_s20` 에 쓰므로 영향 없음. 저장소 판에 같은 sed 를 쓰면 max_iter 가 두 번 들어가니 쓰지 말 것.**
   - C3 `docs/nz_ccg_bnp_scripts/grb_oracle_cfg.jl`: Gurobi 가 Ω 를 연속 모형으로 풀어 ObjBound 가 없을 때 (`MOI.GetAttributeNotAllowed`), OPTIMAL 이면 값을 상한으로, 아니면 +Inf. 다른 오류는 그대로 던진다. PC 의 zero-sum grb 줄 (아직 시작 전) 부터 이 판을 쓴다. 서버 `wt_orc` 사본은 그대로.
   - 무작위 L 인스턴스 실행 사본 (`small_ladder/run_loc_tkp_L.jl`) 은 스크래치 경로가 박힌 기록본이라, 돌릴 때 저장소 `run_loc_tkp.jl` 에서 다시 만든다 (계획 C4).
+
+## 7. 12-04 밤: zero-sum 을 서버로 옮김
+
+- **사용자 지적 (22:00).** "애초에 이 PC 로 돌리면 안 되지, 너가 직접 엠디에도 썼잖아. 실험은 같은 머신에서 돌려야 되는데." 규칙 문서 A4 (같은 기계) 와 C17 (정한 기계에서만), 계획 v2 의 "서버 시간" 추정, zs 문서 1~8 절 (zero-sum 계산 판은 모두 서버) 과 어긋나게 9 절 큐를 PC 에 걸었다. 그때 적은 이유 "가치 실험과 같은 PC Julia" 는 인스턴스 지문이 같으면 이유가 안 된다.
+- **한 일.**
+  1. PC 의 zero-sum 줄 (abb bash 6316, julia 15100) 과 grb·bd 대기 실행을 멈췄다. 멈춘 판은 grid5x5 시드 3 r = 0.2 (RESULT 없음). PC 에 남은 판 = Ours r = 0.1 50 판 (모두 Optimal) + r = 0.2 grid5x5 시드 42·1·2. **표에는 쓰지 않고 서버 판과 값 대조 (A8) 에만 쓴다.**
+  2. 인스턴스 지문 대조 (C7). PC (Julia 1.11.2) 로그의 w 와 서버 (Julia 1.13.1) 의 예전 zero-sum 판 (`zs_bp`, `zs_bp_g3s`) 의 w 를 겹치는 25 개 (γ = 2, 시드 42·1~4, 다섯 망) 에서 비교해 모두 같다. 시드 5~9 는 서버 첫 판의 w 를 PC 로그와 비교한다.
+  3. 서버에 worktree `~/rbng_runs/wt_zs` (b35f87c, C1~C3 포함) 를 만들고 `docs/nz_ccg_bnp_scripts/srv_zs_rad_queue.sh` (= `zs_rad_queue.sh` 의 서버판) 를 `~/rbng_runs/` 에 올렸다. B&P 사본은 `gen_zs.py` 로 만들고 root 한 줄만, Benders 는 `run_zs_bd.jl` 의 root 한 줄만 바꾼다 (바뀐 줄 수를 검사). 스레드는 서버 입지 판과 같게 abb 12, grb 16, bd 12 + 일꾼 11. 판마다 1 분 부하를 `.load` 에 남긴다. 5 분 안에 RESULT 없이 끝난 판이 잇달아 셋이면 그 줄을 멈춘다 (Julia 1.13 에서 처음 도는 코드라서).
+  4. 대기 실행 3556301 을 걸었다. 입지 마지막 대기 (3253756) 가 끝나고 내 Julia 가 없으면 시작한다.
+- **시간 (추정).** 입지 큐가 12-07 밤에 끝나면 zero-sum 이 이어진다. Ours 175 판은 PC 에서 r = 0.1 50 판이 약 2.5 시간이었고 크기 2 (γ = 3, S = 20) 는 예전 서버 20 판에 8.6 시간이었으므로 약 20 시간. Ours+G·Benders 각 175 판은 처음 돌리는 조합이라 TL 1 시간을 다 쓰는 판의 비율에 따라 각 1~3 일. **모두 끝나는 때는 12-10~12-13 사이로 본다.**
+- **남은 질문.** 무작위 입지 행 (L4·L3) 의 Ours·Ours+G·Benders 판 (md 11.42) 은 PC 12 스레드 판이다 (규칙 문서 B3). 같은 기계 원칙이면 이 행도 서버에서 다시 돌려야 하고, 계획한 Benders + Gurobi oracle (작은 인스턴스) 도 서버에서 돌린다. 사용자 결정 대기.
