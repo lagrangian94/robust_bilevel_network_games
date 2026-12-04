@@ -14,12 +14,16 @@ LP 실행가능 영역의 α 사영 안에 있고, 사영 밖의 α 를 버려�
 """
 
 """
-    nz_response_presolve(nd, x̄; env, fixtol=1e-6) -> (hU′, 0 으로 고정한 좌표 수, 걸린 시간)
+    nz_response_presolve(nd, x̄; env, fixtol=1e-6, time_limit=Inf) -> (hU′, 0 으로 고정한 좌표 수, 걸린 시간, 시간 제한으로 멈췄는지)
 
 nd 는 nz_presolve_hU 를 거친 것 (닫힌 점포의 좌표는 이미 0). 루트 LP 가 실행 불가능·수치 오류면 hᵁ 를 그대로 돌려준다.
+time_limit (2026-12-04, 계획 C1: L3 시드 7 의 Benders 가 TL 600 s 에서 이 프리솔브 한 번에 29,945 s 를 씀): 마감 t0 + time_limit 을
+  쌍대 범위 MIP (_nz_dr_ranges·_nz_dr_dranges! 의 deadline·mip_deadline, 마감에서 그때까지의 범위를 씀) 와 좌표별 LP (남은 시간을 LP 의 시간 제한으로)
+  에 건다. 단계 사이에서 마감을 넘기면 그때까지 고정한 좌표만 돌려준다. 고정은 모두 유효하므로 일찍 멈춰도 V*(x̄) 는 그대로다 (덜 조일 뿐).
+  마감은 단계 안의 LP 한 번만큼 넘칠 수 있다 (루트 분리 LP 는 시간 제한 없이 돈다). 기본 Inf = 예전과 같음.
 """
-function nz_response_presolve(nd::NZData, x̄; env, fixtol=1e-6)
-    t0 = time()
+function nz_response_presolve(nd::NZData, x̄; env, fixtol=1e-6, time_limit=Inf)
+    t0 = time(); dl = t0 + time_limit; late() = time() > dl
     mk() = (o = Gurobi.Optimizer(env); MOI.set(o, MOI.Silent(), true); MOI.set(o, MOI.RawOptimizerAttribute("Threads"), 1); o)
     nh, S = nz_nh(nd), nd.S
     act = findall(nd.hU .> 0)
@@ -28,21 +32,26 @@ function nz_response_presolve(nd::NZData, x̄; env, fixtol=1e-6)
     set_optimizer_attribute(mdl, "NumericFocus", 0); mdl.ext[:lp_tol] = 1e-7; mdl.ext[:retry_fresh] = true
     DR = _nz_dr_attach!(P, nd, x̄; optimizer=mk)
     lo0, hi0 = _nz_dr_global(nd, DR); dl0, dh0 = _nz_dr_dglobal(nd, DR)
+    late() && return copy(nd.hU), 0, time() - t0, true
     l = zeros(nh); u = copy(nd.hU)
     _nz_sep_set_box!(P, l, u); _nz_sep_set_wbox!(P, P.Lw, P.Uw)
-    rg = _nz_dr_ranges(DR, nd, l, u, lo0, hi0, Dict{Tuple{Int,Int,Bool},Vector{Float64}}(), fill(Inf, S))
-    rg === nothing && return copy(nd.hU), 0, time() - t0
+    rg = _nz_dr_ranges(DR, nd, l, u, lo0, hi0, Dict{Tuple{Int,Int,Bool},Vector{Float64}}(), fill(Inf, S); deadline=dl, mip_deadline=dl)
+    rg === nothing && return copy(nd.hU), 0, time() - t0, false
     lo, hi, wt, phib = rg
-    dl, dh = _nz_dr_dranges!(DR, nd, l, u, lo, hi, dl0, dh0, Dict{Tuple{Int,Int,Bool},Vector{Float64}}(), wt)
-    _nz_dr_set!(P, DR, nd, l, u, lo, hi, phib; dlo=dl, dhi=dh)
+    dlo, dhi = _nz_dr_dranges!(DR, nd, l, u, lo, hi, dl0, dh0, Dict{Tuple{Int,Int,Bool},Vector{Float64}}(), wt; deadline=dl, mip_deadline=dl)
+    late() && return copy(nd.hU), 0, time() - t0, true
+    _nz_dr_set!(P, DR, nd, l, u, lo, hi, phib; dlo=dlo, dhi=dhi)
     z = _nz_sep_solve!(P; maxrounds=30)
-    isfinite(z) || return copy(nd.hU), 0, time() - t0
-    hU2 = copy(nd.hU)
+    isfinite(z) || return copy(nd.hU), 0, time() - t0, false
+    hU2 = copy(nd.hU); stopped = false
     for i in act
+        late() && (stopped = true; break)
+        isfinite(time_limit) && set_time_limit_sec(mdl, max(dl - time(), 0.01))
         @objective(mdl, Max, αv[i]); optimize!(mdl)
         termination_status(mdl) == MOI.OPTIMAL || continue            # 못 풀면 그 좌표는 그대로
         v = objective_value(mdl)
         v <= fixtol && (hU2[i] = 0.0)                                 # 상한 쪽의 작은 조임 (hᵁ 의 0.9~1.0 배) 은 쓰지 않는다: 0 고정만
     end
-    return hU2, count(i -> hU2[i] == 0, act), time() - t0
+    isfinite(time_limit) && set_time_limit_sec(mdl, nothing)
+    return hU2, count(i -> hU2[i] == 0, act), time() - t0, stopped
 end

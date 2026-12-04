@@ -123,3 +123,12 @@ grep "^== " C:/Users/user/robust_bilevel_network_games/output/zs_rad/lane_*.out 
 
   - 무작위 행은 이 PC 12 스레드에서 돌았으므로 같은 PC 에서, zero-sum 큐가 끝난 뒤 (12-07 무렵) 돌린다. 20 인스턴스 × 2 방법 × 600 s 이하라 길어야 약 7 시간.
   - 이 판들에 걸리는 코드 작업 (허락 필요, 계획 v2 의 C1~C3): Benders 반응 프리솔브에 시간 제한 없음 (L3 시드 7 이 600 s 제한에 30,001 s), `run_loc_tkp.jl` 의 `max_iter` 기본 500, Gurobi oracle 의 `ObjectiveBound` 읽기 오류 (L3 시드 3).
+
+- **"Gurobi 로 직접" 은 빼기로 (사용자 "구로비로 직접 자체가 불가능한 거 아니었나").** 맞다. 우리 문제는 min_x V\*(x) 이고 V\*(x) 는 (리더 분포, belief, follower 반응) 에 대한 비볼록 최대화라, 안쪽 최대화를 쌍대로 바꿔 x 와 합친 단일 수준 모형을 만들 수 없다. Sadana 는 안쪽이 LP 라 단일 수준 쌍선형 모형이 있어서 Gurobi 와 비교할 수 있었다. 우리에게 범용 솔버가 들어갈 자리는 oracle (고정 x̄ 의 Ω) 뿐이고, 그것이 Ours+G 와 Benders + Gurobi oracle 이다. 그래서 더할 판은 **Benders + Gurobi oracle 하나** 다. 원고에는 "단일 수준 재정식이 없어 범용 솔버는 oracle 로만 비교한다" 고 적는다.
+  - 값함수 정식화 (`lab_vf_form.jl`) 는 문제 전체가 아니라 **고정 x̄ 의 oracle 정식화**다. 연속 변수의 비볼록 쌍선형 모형 (곱 d_s·t_s, r_s·φ_s 의 2S 개) 이라 MIQP 가 아니다. `VF_REC = lattice` 를 켤 때만 recourse 쌍대를 이진 전개해 MIQCP 가 된다. 기록된 한계: S = 3 은 수 분에 풀지만 S = 5 는 600 s 에 간격 53%.
+  - BD-KKT 도 Benders 안의 subproblem 을 KKT 로 바꾼 것이지 문제 전체를 한 번에 푸는 것이 아니다.
+- **코드 작업 C1~C3 (사용자 "코드작업은 그렇게 하고", 구문 검사만 함, 실행 시험은 PC 가 빌 때).**
+  - C1 `nonzero_sum/nz_root_tighten.jl`: `nz_response_presolve(...; time_limit=Inf)` 인자. 마감을 쌍대 범위 MIP (`_nz_dr_ranges`·`_nz_dr_dranges!` 의 deadline·mip_deadline) 와 좌표별 LP 에 걸고, 단계 사이에서 넘기면 그때까지의 고정만 돌려준다 (고정은 모두 유효). 네 번째 반환값 = 시간 제한으로 멈췄는지. 기본 Inf 는 예전과 같다. 마감은 루트 분리 LP 한 번만큼 넘칠 수 있다.
+  - C1 호출 쪽·C2 `nonzero_sum/run_loc_tkp.jl`: 인스턴스마다 마감 = 시작 + TL 을 프리솔브에 넘기고 (남은 시간이 없으면 건너뜀), `max_iter = 10^7`. **서버 bd 큐의 sed (`time_limit=TL,` 뒤에 max_iter 를 넣음) 는 고정 worktree `wt_s20` 에 쓰므로 영향 없음. 저장소 판에 같은 sed 를 쓰면 max_iter 가 두 번 들어가니 쓰지 말 것.**
+  - C3 `docs/nz_ccg_bnp_scripts/grb_oracle_cfg.jl`: Gurobi 가 Ω 를 연속 모형으로 풀어 ObjBound 가 없을 때 (`MOI.GetAttributeNotAllowed`), OPTIMAL 이면 값을 상한으로, 아니면 +Inf. 다른 오류는 그대로 던진다. PC 의 zero-sum grb 줄 (아직 시작 전) 부터 이 판을 쓴다. 서버 `wt_orc` 사본은 그대로.
+  - 무작위 L 인스턴스 실행 사본 (`small_ladder/run_loc_tkp_L.jl`) 은 스크래치 경로가 박힌 기록본이라, 돌릴 때 저장소 `run_loc_tkp.jl` 에서 다시 만든다 (계획 C4).

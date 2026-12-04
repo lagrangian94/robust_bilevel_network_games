@@ -37,13 +37,16 @@ GRBK() = (o = Gurobi.Optimizer(GRB_ENV); MOI.set(o, MOI.Silent(), true); MOI.set
 mk(g, S, seed) = make_loc_tkp(; g=g, S=S, seed=seed, eps_hat=ε̂, eps_tilde=ε̃, delta=δ, beta=βL, box=BOX, tiers=tiers, NB=NB, lambdaU=lam)
 
 const _RT_CACHE = Dict{Any,Tuple{Vector{Float64},Int}}()
+const _RT_DEADLINE = Ref(Inf)   # 2026-12-04 (계획 C1): 인스턴스마다 시작 시각 + TL. 반응 프리솔브는 남은 시간 안에서만 (넘기면 건너뜀, 고정은 유효해서 덜 조일 뿐)
 if PRE          # pilot_pooled_store.jl 과 같은 반응 정의역 프리솔브 (x̄ 마다 한 번)
     function nz_presolve_hU(nd::NZData, x̄::Vector{Float64})
         key = (nd.name, nd.S, copy(nd.hU), copy(x̄))
         haskey(_RT_CACHE, key) && return _RT_CACHE[key]
         hU1, n1 = invoke(nz_presolve_hU, Tuple{NZData,Any}, nd, x̄)
-        hU2, n2, t = nz_response_presolve(nz_with_hU(nd, hU1), x̄; env=_nz_envs(1)[1])
-        @printf("    [반응 프리솔브] x=%s: 활성 %d 중 %d 개를 0 으로 고정 (%.1fs)\n", loc_tkp_xstr(nd, x̄), count(hU1 .> 0), n2, t); flush(stdout)
+        rem = _RT_DEADLINE[] - time()
+        hU2, n2, t, stopped = rem <= 0 ? (hU1, 0, 0.0, true) : nz_response_presolve(nz_with_hU(nd, hU1), x̄; env=_nz_envs(1)[1], time_limit=rem)
+        @printf("    [반응 프리솔브] x=%s: 활성 %d 중 %d 개를 0 으로 고정 (%.1fs%s)\n", loc_tkp_xstr(nd, x̄), count(hU1 .> 0), n2, t,
+                stopped ? ", 시간 제한으로 멈춤" : ""); flush(stdout)
         return (_RT_CACHE[key] = (hU2, n1 + n2))
     end
 end
@@ -63,8 +66,9 @@ for g in geos, seed in seeds, S in sort(Ss)
             g, seed, S, MODEL, r, ε̂, ε̃, isfinite(δ) ? @sprintf("%.4f", δ) : "없음", βL, BOX ? "켬" : "끔", join(Int.(tiers), "·"), NB, nX(nd),
             nz_nh(nd), nd.thetaU, nd.lambdaU, TL, ORC, BEL ? "켬" : "끔", PRE ? "켬" : "끔")
     flush(stdout)
-    t0 = time()
-    res = nz_belief_menu_benders(nd; optimizer=GRB, tol=5e-3, oracle=ORC, bnb=:dr, oracle_gap=1e-3, nworkers=nw, time_limit=TL,
+    t0 = time(); _RT_DEADLINE[] = t0 + TL
+    # 2026-12-04 (계획 C2): max_iter 기본값 500 이 TL 전에 멈추게 해서 10^7 로 (서버 사본 sed 와 같음). 멈춤은 time_limit 만.
+    res = nz_belief_menu_benders(nd; optimizer=GRB, tol=5e-3, oracle=ORC, bnb=:dr, oracle_gap=1e-3, nworkers=nw, time_limit=TL, max_iter=10^7,
                                  local_first=true, local_time=60.0, bnb_kw=kw, verbose=true, global_optimizer=GRBK, belief_cuts=BEL)
     gap = abs(res[:UB] - res[:LB]) / max(1.0, abs(res[:UB]))
     @printf("RESULT loc_tkp g=%d seed=%d S=%d model=%s r=%.2f delta=%s beta=%.2f status=%s x=%s LB=%.6f UB=%.6f gap=%.2e iters=%d global=%d local=%s menu=%s time=%.1f oracle=%s belief=%d\n",

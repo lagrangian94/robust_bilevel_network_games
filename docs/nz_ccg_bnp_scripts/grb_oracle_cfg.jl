@@ -75,7 +75,20 @@ function grb_solve_omega!(O, nd, d::Dict; time_limit, gap, target)
     st = termination_status(m); raw = raw_status(m); hv = has_values(m)
     iscut = cut && occursin("utoff", raw)
     st in (MOI.OPTIMAL, MOI.TIME_LIMIT, MOI.OBJECTIVE_LIMIT) || iscut || error("grb_oracle_cfg: Ω 풀이 상태 $st ($raw)")
-    return Dict{Symbol,Any}(:value => hv ? objective_value(m) : -Inf, :bound => iscut ? target : objective_bound(m), :status => st, :raw => raw,
+    # 2026-12-04 (계획 C3, L3 시드 3 오류): Gurobi 가 프리솔브 뒤 Ω 를 연속 모형 (곱이 사라진 LP·볼록 QP) 으로 풀면 ObjBound 속성이 없어
+    #   objective_bound 가 GetAttributeNotAllowed 를 던진다. 그때는 OPTIMAL 이면 값이 곧 최적값 (= 상한), 아니면 상한 정보가 없으므로 +Inf.
+    #   다른 오류는 그대로 던진다.
+    bnd = if iscut
+        target
+    else
+        try
+            objective_bound(m)
+        catch e
+            e isa MOI.GetAttributeNotAllowed || rethrow()
+            (st == MOI.OPTIMAL && hv) ? objective_value(m) : Inf
+        end
+    end
+    return Dict{Symbol,Any}(:value => hv ? objective_value(m) : -Inf, :bound => bnd, :status => st, :raw => raw,
                             :α => hv ? [max(value(O.v[:α][i]), 0.0) for i in 1:nz_nh(nd)] : nothing, :cutoff => iscut,
                             :nodes => round(Int, MOI.get(m, MOI.NodeCount())))
 end
