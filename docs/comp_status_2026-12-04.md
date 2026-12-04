@@ -1,0 +1,110 @@
+# 계산 성능 실험 현황 (2026-12-04 17:00 기준)
+
+새 세션이 이어받기 위한 문서다. 사용자 요청: "지금까지 상황 엠디에 넣어바".
+계획의 배경 (Sadana–Delage 표 구조, v2 계획) 은 `docs/final_computational_plan_2026-12-04.md`, 판별 세부는 `docs/nz_ccg_bnp_2026-11-23.md` 11.44 절 (입지) 과 `docs/zs_ccg_bnp_2026-11-28.md` 9 절 (zero-sum) 에 있다.
+
+## 1. 오늘의 사용자 결정 (순서대로)
+
+| 결정 | 내용 |
+|---|---|
+| 스레드 | 판마다 다른 스레드 수는 그대로 두고 원고에 밝힌다. 원고의 기계 문장은 고쳤다 (9950X 16 코어 128 GB, 5900X 12 코어 32 GB) |
+| 표 틀 | Sadana–Delage 식. 반지름을 표의 열·행으로 넣고 δ·β 민감도 표 (`tab:loc-sens`) 는 뺀다 |
+| 원고 1 단계 | 6 절 머리·방법 문단·입지 계산 성능 소절·`tab:loc-comp` 를 있는 결과로 고침 (paper 저장소 33df840, GitHub push) |
+| 반지름 | 입지 S = 10 은 r = 0.1·0.2·0.3 모두, S = 20 은 r = 0.2 만 |
+| 입지 세 방법 | r = 0.1·0.3 에서 Ours·Ours+G·Benders 를 돌린다 |
+| r = 0.2 Ours | 기존 판 (11-29 하한 수정 전 코드, 두 줄 동시 16 스레드) 대신 같은 조건으로 다시 ("큐 뒤에 돌려") |
+| 시드 | 수요 난수는 `MersenneTwister(hash((4242, seed)))` 라 시드 하나 안에서 15 지리가 같은 Z·E 를 쓴다. 사용자: "먼상관이야, 수요시드 여러개 주면 되는 거". 다시 제기하지 말 것 → Ours 만 시드 2 추가 |
+| zero-sum | 반지름 세 값으로 ("반지름 세 값"), 가치 실험 50 개 인스턴스, 상자 켬. "둘 다 진행" |
+| 기계 | **시간을 재는 판은 기계마다 한 번에 한 판** ("서버에선 하나씩만 풀어야지"). 동시에 돌던 판은 `_overlap` 으로 빼고 다시 돈다 |
+| 빼 둔 것 | 가치 절 국소 탐색 인증 (계획 v2 의 T-C) 은 "일단 빼고" |
+
+## 2. 원고 표 틀 (v3)
+
+방법: Ours = Algorithm alg:ccg (B&P, α-B&B oracle), Ours+G = 같은 B&P 에 Gurobi Ω oracle, Benders = Algorithm alg:benders (α-B&B oracle). 칸 = 푼 개수와 SGM (shift 10, 못 푼 판은 제한 시간으로 계산). 허용오차 0.5%.
+
+**표 1 입지 (`tab:loc-comp`, 서버).** 설정 coupled, δ = r/3, 상자, β = 0.4, λᵁ = 10⁴.
+
+| 행 | \|X\| | S | r | 제한 | Ours | Ours+G | Benders |
+|---|---|---|---|---|---|---|---|
+| 무작위 (3, 2) 10 개 | 16 | 10 | 0.2 | 600 | 10/10, 62 | 6/10, 310 | 8/10, 245 |
+| 무작위 (2, 3) 10 개 | 64 | 10 | 0.2 | 600 | 10/10, 97 | 7/10, 202 | 5/10, 307 |
+| 지리 15 | 8,464 | 10 | 0.1 | 3,600 | 시드 1: 15/15, 319 / 시드 2: 대기 | 도는 중 | 대기 |
+| 지리 15 | 8,464 | 10 | 0.2 | 3,600 | 재실행 대기 (옛 판 15/15, 860) / 시드 2: 대기 | 1/15, 3,511 | 0/15, 3,600 |
+| 지리 15 | 8,464 | 10 | 0.3 | 3,600 | 시드 1: 14/15, 780 / 시드 2: 대기 | 대기 | 대기 |
+| 지리 15 × 시드 1·2 | 8,464 | 20 | 0.2 | 7,200 | 27/30, 2,380 | -- | -- |
+
+- Ours+G·Benders 는 시드 1 만 (15 개). 칸마다 인스턴스 수를 각주로.
+- 무작위 행은 이 PC 12 스레드 (md 11.42). Benders r = 0.2 칸은 지리 2~6 이 1,800 s 판, 지리 1 은 오류 (모두 상한 없음이라 0/15 는 안 바뀐다고 봄, 각주).
+- 지리 r = 0.3 의 못 푼 하나 (지리 10, 간격 0.713%) 는 oracle 인증 병목 (같은 x 에 oracle 6 번 3,452 s). S = 20 의 TL 지리 2·14 와 같은 모양.
+- 지리 인스턴스는 가치 실험과 지리는 같고 시나리오 추출이 다르다 (Julia 1.11 해시 고정판 `loc_tkp_s20.jl`). 원고 빨간 메모로 남아 있음.
+
+**표 2 zero-sum (`tab:computational`, 이 PC).** 집합 = 가치 실험 main3 (TV ε̂ = ε̃ = r ∩ 상자 r/√S, δ = r/3, β = 0.4), λᵁ = 10⁴, TL 3,600 s.
+
+| 행 | γ | S | r | 인스턴스 | 방법 | 상태 |
+|---|---|---|---|---|---|---|
+| 주 표 | 2 | 10 | 0.1·0.2·0.3 | 다섯 망 × 시드 42·1~9 (가치 실험 50 개) | 세 방법 | Ours 도는 중 (r = 0.1 21 판 모두 Optimal) |
+| 크기 1 | 3 | 10 | 0.2 | 다섯 망 × 시드 42·1~4 | 세 방법 | 대기 |
+| 크기 2 | 3 | 20 | 0.2 | 다섯 망 × 시드 42·1~4 | Ours | 대기 |
+
+- **zero-sum Benders 구현을 바꿨다.** 예전 판 (true_dro, min-cut VI, λᵁ = 10) 에는 상자가 없어서, 입지와 같은 `nz_belief_menu_benders` (`run_zs_bd.jl`, oracle nz_alpha_bnb, 반응 프리솔브 끔) 로 돌린다. 원고에 밝힐 것.
+- 상자 시험 (grid5x5 s42 r 0.3, 상자 없으면 35.99): Ours {28;33} [33.97, 34.14] 57 s, Ours+G 같음 36 s, Benders {27;28} [34.01, 34.14] 129 s, 가치 실험 {27;28} 34.01. Abilene s1 r 0.2 Ours {15;26} 10.207 = 가치 실험.
+- 예전 zero-sum 계산 판 (ε = 0.3, δ = 0.1, 상자 없음: γ = 2 B&P 24/25·Benders 22/25, γ = 3 S = 10 25/24/19, γ = 3 S = 20 20/—/17) 은 이 표에 쓰지 않는다.
+
+## 3. 돌고 있는 큐
+
+**서버 cykim (`~/rbng_runs`, 한 번에 한 판).** 대기 실행이 PID 로 줄줄이 이어져 있다 (앞 PID 가 끝나면 다음 시작).
+
+| 순서 | 내용 | PID / 기록 | 예상 끝 |
+|---|---|---|---|
+| 1 | grb 시드 1 r 0.1·0.3 (16 스레드, 지금 g9 r 0.1, 8 판 끝) | chain 163458, `radq/lane_grb.out`, `radq_chain.out` | 12-05 오후 |
+| 2 | Ours r = 0.2 시드 1, 15 판 (12 스레드) | 2310084, `radq_r02_wait.out`, `radq/lane_abb_r02.out` | 12-05 밤 |
+| 3 | Ours 시드 2, r 0.1·0.2·0.3, 45 판 | 3042530, `radq_s2_wait.out`, `radq/lane_abb_s2.out` | 12-06 아침 |
+| 4 | Benders 시드 1 r 0.1·0.3, 30 판 (12 스레드, workers 11) | 3247460, `radq_tail_wait.out`, `radq/lane_bd.out` | 12-07 오후 |
+| 5 | 겹쳤던 grb g1~g7 r 0.1 재실행 | 같은 3247460, `radq/lane_grb_rerun.out` | 12-07 밤 |
+| 6 | 겹쳤던 grb g8 r 0.1 재실행 | 3253756, `radq_g8_wait.out`, `radq/lane_grb_rerun_g8.out` | 12-07 밤 |
+
+- 오늘 08:33~16:05 에 grb 와 bd 를 동시에 돌렸다 (부하 평균 약 23). 겹친 판: bd g1~g7 r 0.1 (모두 TL·상한 없음, `_overlap`), bd g8 (도중에 멈춤, `_killed`), grb g1~g8 r 0.1 (g4 만 Optimal 2,243 s, 나머지 TL 간격 3~9%). grb g1~g8 의 로그는 재실행 직전에 `_overlap` 으로 옮겨진다.
+- 큐 스크립트: 서버 `srv_rad_s10_queue.sh` (지금 도는 grb 줄이 읽는 중, **덮어쓰지 말 것**), `srv_rad_s10_queue_seed.sh` (= 저장소 `docs/nz_ccg_bnp_scripts/srv_rad_s10_queue.sh` 최신판, SEED 인자). 코드: abb·grb = `wt_orc` c62dccf, bd = `wt_s20` f24e730.
+- **pkill -f 주의:** 대기 실행의 명령줄에 스크립트 이름이 들어 있어 `pkill -f "srv_rad_s10_queue.sh bd"` 같은 패턴이 대기 실행과 ssh 셸까지 죽인다. PID 로 죽이거나 `[s]rv_...` 패턴을 쓸 것.
+
+**이 PC (`output/zs_rad`, gitignore).**
+- 지금: Ours 줄 (bash PID 6316, `zs_rad_queue.sh abb`, `lane_abb.out`). 15:43 시작.
+- 다음: 대기 실행이 PID 6316 이 끝나면 grb → bd 를 하나씩 돌린다 (`seq_wait.out`, `lane_grb.out`, `lane_bd.out`). **이 대기 실행은 이 Claude 세션의 백그라운드 작업이다.** 세션이 닫혀 멈추면 손으로 이어 돌린다.
+
+```
+cd C:/Users/user/robust_bilevel_network_games/output/zs_rad
+bash ../../docs/nz_ccg_bnp_scripts/zs_rad_queue.sh grb > lane_grb.out 2>&1
+bash ../../docs/nz_ccg_bnp_scripts/zs_rad_queue.sh bd > lane_bd.out 2>&1
+```
+
+- `zs_rad_queue.sh` 는 RESULT 가 있는 로그를 건너뛰므로 멈춘 뒤 다시 돌려도 이어진다. **Ours 줄이 읽는 중이라 이 파일을 고치지 말 것.**
+- 도는 동안 이 PC 에서 다른 무거운 실험 금지.
+
+**현황 확인 명령.**
+
+```
+ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out | tail; pgrep -af "[k]ill -0"'
+grep "^== " C:/Users/user/robust_bilevel_network_games/output/zs_rad/lane_*.out | tail
+```
+
+로그를 저장소에 옮길 때는 라이선스 줄 (`WLS|LicenseID|registered to|^Set parameter|^Academic`) 을 지운다.
+
+## 4. 남은 일
+
+1. 결과가 오면 md 11.44 (입지)·zs 문서 9 절에 표로 적고, 원고 `tab:loc-comp` 를 반지름 행으로 바꾼다 (Ours 칸은 시드 1·2 합쳐 30 개).
+2. 원고 2 단계: zero-sum 계산 소절 (`tab:computational` 를 세 방법 × 반지름 행으로, exp-setup 의 빨간 메모 "ε̂ = ε̃ = 0.3", 표 앞 문단의 반복 수·belief cut 열 약속 정리, Benders 구현 교체 각주).
+3. 원고 빨간 메모들: 실행 조건 (이제 기계마다 한 번에 한 판), 무작위 설정 생성기 상수, 시나리오 추출이 가치 실험과 다름, θᵁ 값, λᵁ 사후 인증 (안 돌림).
+4. 원고 가치 문단의 |X| = 8,463 과 새 표의 8,464 (빈 결정 포함) 불일치는 사용자에게 알렸고 안 고쳤다 (가치 절은 다른 세션 몫).
+5. 미결: Abilene s1 γ = 3 grb 오류 (belief 생성기 LP INFEASIBLE, 원인 안 봄. zero-sum 크기 1 행에서 다시 날 수 있음), 계획 v2 의 C1~C3 (Benders 프리솔브 시간 제한, max_iter 기본 500, grb ObjectiveBound 오류) 는 무작위 행을 다시 돌릴 때만 필요.
+6. 진단 기록 `orcl_calls_g*_S10.jls` 는 이름에 반지름이 없어 r = 0.3 판이 r = 0.1 판을 덮었다 (결과에는 영향 없음).
+
+## 5. 오늘의 커밋
+
+| 저장소 | 커밋 | 내용 |
+|---|---|---|
+| main | 44ffb30, bdbe5f7 | 계획 v1·v2 (`final_computational_plan_2026-12-04.md`) |
+| paper | 33df840 | 원고 1 단계 (6 절 머리·방법·입지 계산 소절·`tab:loc-comp`) |
+| main | 72e3cfc | 입지 반지름 큐 스크립트 |
+| main | eb15196, fd02fb4 | md 11.44 Ours r 0.1·0.3 결과, r 0.2 재실행 대기 |
+| main | 289dee4 | 입지 시드 인자, zero-sum 상자 (`gen_zs.py` ZBOX), `run_zs_bd.jl`, `zs_rad_queue.sh`, 상자 시험 |
+| main | 2d9c8e5 | 기계마다 한 번에 한 판으로 바꾼 기록 |
