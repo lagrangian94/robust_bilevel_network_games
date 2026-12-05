@@ -36,7 +36,10 @@ const ORCL_KW = eval(Meta.parse(envf("ORCL_KW", isempty(ABB_PATCH) ? "(dd=true,)
 #   grb = 같은 x̄·정의역 (HUCAP + nz_presolve_hU 의 닫힌 거점 고정, α-B&B 가 안에서 하는 것과 같음) 의 Ω 를 Gurobi NonConvex 로 직접 푼다.
 #   GRB_CFG 가 비면 BD-G 전역 단계 (nz_bd_kkt.jl 의 _nz_omega_global!) 와 같은 풀이: MIPGap = 허용오차, BestObjStop = BestBdStop = 목표, 허용오차 1e-9, NumericFocus 2 (md 11.34).
 #   Threads = 스레드 수. 호출마다 Ω 를 새로 만들고 처음부터 푼다 (이어 풀기 없음). 모형 구성 시간도 호출 상한에 넣는다. ORCL_KW 는 쓰지 않음.
-const ORACLE = envf("ORACLE", "abb"); ORACLE in ("abb", "grb") || error("ccgbp: ORACLE = abb | grb")
+#   2026-12-05 (사용자 "(나) 로 해봐", P2 세 방법 비교): kkt = 같은 x̄ 의 V*(x̄) 를 교과서식 KKT 재정식 (nz_kkt_value: follower 2 단계 LP·recourse 의 KKT 상보성을
+#     indicator 이진으로, 리더 CVaR 가중치 × φ 쌍선형 목적 = 비볼록 MIQP, λᵁ·θᵁ·Ω 안 씀) 으로 Gurobi NonConvex 가 푼다. 목표값 조기 종료는 grb 와 같게
+#     BestObjStop = BestBdStop = 목표. 호출마다 모형을 새로 만든다 (이어 풀기 없음). 모형 구성 (φ 범위 LP 포함) 도 호출 상한에 든다.
+const ORACLE = envf("ORACLE", "abb"); ORACLE in ("abb", "grb", "kkt") || error("ccgbp: ORACLE = abb | grb | kkt")
 #   2026-12-01 저녁: Gurobi 구성은 GRB_CFG (grb_oracle_cfg.jl 의 키=값, 빈 값 = BD-G 전역 단계와 같음). α-B&B 의 루트 RLT (rlt)·루트 쌍대 범위 (dr)·목표 Cutoff (cut)·파라미터
 const GRB_CFG_STR = envf("GRB_CFG", "")
 ORACLE == "grb" && (include(joinpath(root, "nonzero_sum", "nz_gurobi_rlt.jl")); include(joinpath(root, "docs", "nz_ccg_bnp_scripts", "grb_oracle_cfg.jl")))
@@ -54,9 +57,20 @@ function grb_oracle(ndo, xb; nworkers, time_limit, rel_gap, target, kw...)
                             :range_mips => 0, :range_fail => 0, :t_recheck => 0.0, :ipopt_calls => 0, :fixfrac => NaN, :numerr => 0,
                             :grb_status => k[:cutoff] ? "CUTOFF" : string(k[:status]), :t_build => tb)
 end
-"oracle 한 번 (ORACLE 에 따라 α-B&B 또는 Gurobi Ω)"
+ORACLE == "kkt" && include(joinpath(root, "nonzero_sum", "nz_kkt_eval.jl"))
+"oracle kkt (2026-12-05): nz_kkt_value 를 grb_oracle 과 같은 반환 꼴로. incumbent 없이 멈추면 LB = −Inf, α = nothing (grb 와 같음)"
+function kkt_oracle(ndo, xb; nworkers, time_limit, rel_gap, target, kw...)
+    GRB_ORC_ENV[] === nothing && (GRB_ORC_ENV[] = Gurobi.Env())
+    optk = optimizer_with_attributes(() -> Gurobi.Optimizer(GRB_ORC_ENV[]), "Threads" => Threads.nthreads())
+    k = nz_kkt_value(ndo, xb; optimizer=optk, time_limit=max(1.0, time_limit), gap=rel_gap,
+                     best_obj_stop=target, best_bd_stop=target, allow_no_incumbent=true)
+    return Dict{Symbol,Any}(:LB => k[:value], :UB => k[:bound], :α => k[:α] === nothing ? nothing : max.(k[:α], 0.0),
+                            :state => nothing, :resumed => false, :nodes => -1, :grb_status => string(k[:status]), :t_build => 0.0)
+end
+"oracle 한 번 (ORACLE 에 따라 α-B&B, Gurobi Ω 또는 Gurobi KKT)"
 function orcl_call(ndo, xb; kw...)
     ORACLE == "grb" && return grb_oracle(ndo, xb; kw...)
+    ORACLE == "kkt" && return kkt_oracle(ndo, xb; kw...)
     return nz_alpha_bnb_dr(ndo, xb; kw...)   # orcl_call: abb
 end
 const PH1_TOT = parse(Float64, envf("PH1_TOT", "900"))   # v15: 1 단계에서 결론 없는 점의 누적 oracle 시간 상한
@@ -91,7 +105,8 @@ nd = INST == "geo" ?
     make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3"))) :
     Base.invokelatest(make_loc_tkp_L; L=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU)
 @printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g, 시드 %d\n", ETA, MU, MU_MAX, LAMU, MU * ETA, SEED)
-@printf("  [설정] oracle 풀이기 %s\n", ORACLE == "grb" ? "grb (Ω 를 Gurobi NonConvex 로 직접), GRB_CFG [" * GRB_CFG_STR * "]" : "abb (α-B&B)")
+@printf("  [설정] oracle 풀이기 %s\n", ORACLE == "grb" ? "grb (Ω 를 Gurobi NonConvex 로 직접), GRB_CFG [" * GRB_CFG_STR * "]" :
+                                    ORACLE == "kkt" ? "kkt (KKT 재정식 비볼록 MIQP 를 Gurobi NonConvex 로, nz_kkt_value)" : "abb (α-B&B)")
 K = nd.meta[:K]; nx = nd.nx; m, ny = nz_m(nd), nz_ny(nd); A = nd.A; XE = nz_xentries(nd); S = nd.S
 NT = Threads.nthreads()
 @printf("--- ccgbp 2026-11-29 수정: 루트 정확 CG %s (start 면 1 단계 끝, 상한 %.0fs), 가격 MILP 블록 약쌍대 %s, 2 단계 열 생성 마감 검사\n", ROOT_EXACT, ROOT_CAP, PRICE_WD ? "켬" : "끔")
@@ -601,12 +616,12 @@ function oracle_at!(c; cap=ORCL_TL)
     end
     if how == :none && res[:LB] > t0v + 1e-6 * max(1.0, abs(t0v)); nogood!(c, res[:LB]); how = :nogood_lb; end
     @printf("  [orcl] x=%-24s V in [%.2f, %.2f] (정확값 %.2f), t0 %.2f, 목표 %.2f (%.0fs, 상한 %.0fs%s) %s, 블록 %d, LB %.2f UB %.2f (경과 %.0fs)\n", loc_tkp_xstr(nd, xb), res[:LB], res[:UB], lbx, t0v, tau, to, lim, res[:resumed] ? ", 이어 풂" : "", how, length(blks), LB, UB, time() - wall)
-    ORACLE == "grb" ? @printf("         Gurobi Ω: %s, 노드 %d, 구성 %.1fs\n", string(res[:grb_status]), res[:nodes], res[:t_build]) :
+    ORACLE in ("grb", "kkt") ? @printf("         Gurobi %s: %s, 노드 %d, 구성 %.1fs\n", ORACLE == "grb" ? "Ω" : "KKT", string(res[:grb_status]), res[:nodes], res[:t_build]) :
     @printf("         α-B&B: 노드 %d, 이완 %.0fs, 평가 %.0fs, 범위 %.0fs (MIP %d, 실패 %d), 재확인 %.0fs, ipopt %d, 고정 비율 %.2f, 수치 오류 %d\n",
             res[:nodes], res[:t_relax], res[:t_eval], res[:t_range], res[:range_mips], res[:range_fail], res[:t_recheck], res[:ipopt_calls], res[:fixfrac], res[:numerr]); flush(stdout)
     # 재현용 기록 (α-B&B 조정): 같은 인자로 nz_alpha_bnb_dr 를 따로 부를 수 있게
     push!(orcl_log, (g=GEO, S=S, x=copy(xb), tau=tau, gap=gap_o, lim=lim, LB=res[:LB], UB=res[:UB], time=to, nodes=res[:nodes]))
-    serialize(@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "grb" ? "_grb" : ""), orcl_log)
+    serialize(@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "abb" ? "" : "_" * ORACLE), orcl_log)
     return how
 end
 

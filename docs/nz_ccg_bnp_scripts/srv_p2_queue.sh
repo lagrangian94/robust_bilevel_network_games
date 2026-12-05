@@ -5,6 +5,8 @@
 #     |X| 가 작아 마스터 반복이 적고 oracle 효과만 남는다.
 #   모형: Coupled-DR, r = 0.2 (ε̂ = ε̃ = r, δ = r/3, 상자 r/√S), β = 0.4, λᵁ = 10⁴, 허용오차 0.5%, TL 3,600 s.
 #   축: S = 10 → 20 → 50. 방법: Ours (abb, -t 12,1), Ours+G (grb, Gurobi Ω oracle, -t 16,1). 서버 입지·zero-sum 판과 같은 스레드.
+#   2026-12-05 밤 (사용자 "(나) 로 해봐"): 세 번째 방법 Ours+K (kkt, oracle = KKT 재정식 비볼록 MIQP 를 Gurobi 로, -t 16,1) 를 S = 10 에서만 더함.
+#     세 방법은 같은 B&P 에서 oracle 만 다르다: Ours (Ω + α-B&B), Ours+G (Ω + Gurobi), Ours+K (KKT + Gurobi).
 #   코드: 서버 worktree wt_p2 (저장소 커밋). B&P 사본은 ccgbp.jl 의 root 한 줄만 wt_p2 로 바꾼다 (바뀐 줄 수 검사).
 #   출력: ~/rbng_runs/p2, 로그 L4_S<S>_s<시드>_<방법>.log (+ .load 1 분 부하). RESULT 줄이 있는 로그는 건너뛴다.
 #   순서: S 바깥 고리 → 시드 → abb·grb (중간에 멈춰도 S·시드 단위로 두 방법이 맞춰져 있게). 한 번에 한 판.
@@ -38,6 +40,7 @@ for S in 10 20 50; do
     for s in 1 2 3 4 5 6 7 8 9 10; do
         run L4_S${S}_s${s}_abb 12 INST=L GEO=4 S=$S SEED=$s R=0.2 TL=3600 ORACLE=abb
         run L4_S${S}_s${s}_grb 16 INST=L GEO=4 S=$S SEED=$s R=0.2 TL=3600 ORACLE=grb GRB_CFG=
+        [ $S = 10 ] && run L4_S${S}_s${s}_kkt 16 INST=L GEO=4 S=$S SEED=$s R=0.2 TL=3600 ORACLE=kkt
     done
     echo "S = $S 끝 $(date +%m-%d_%H:%M)"
 done

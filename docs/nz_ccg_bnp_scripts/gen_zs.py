@@ -153,8 +153,8 @@ t = t[:i_eol + 1] + zs_orc + t[i_eol + 1:]
 
 # (8) 출력
 t = t.replace("loc_tkp_xstr(nd, ", "zs_xstr(nd, ")
-t = rep(t, '@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "grb" ? "_grb" : "")',   # 2026-11-30 ccgbp 의 SEED 접미사 (f24e730) 에 맞춤
-        '@sprintf("orcl_calls_zs_%s_s%d_g%d_S%d%s.jls", NET, ZSEED, ZGAMMA, S, ORACLE == "grb" ? "_grb" : "")')
+t = rep(t, '@sprintf("orcl_calls_g%d_S%d%s%s.jls", GEO, S, SEED == 1 ? "" : "_seed$(SEED)", ORACLE == "abb" ? "" : "_" * ORACLE)',   # 2026-12-05 ccgbp 의 ORACLE = kkt 접미사에 맞춤   # 2026-11-30 ccgbp 의 SEED 접미사 (f24e730) 에 맞춤
+        '@sprintf("orcl_calls_zs_%s_s%d_g%d_S%d%s.jls", NET, ZSEED, ZGAMMA, S, ORACLE == "abb" ? "" : "_" * ORACLE)')
 t = rep(t, '@printf("RESULT ccgbp g=%d status=', '@printf("RESULT ccgbp_zs net=%s seed=%d gamma=%d eps=%.2f beta=%.2f delta=%.3f box=%s lamU=%.0e status=')
 t = rep(t, '        GEO, status, xbest == 0 ?', '        NET, ZSEED, ZGAMMA, ZEPS, ZBETA, ZDELTA, ZBOX, LAMU, status, xbest == 0 ?')
 assert 'loc_tkp_xstr' not in t
