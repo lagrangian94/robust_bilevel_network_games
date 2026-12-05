@@ -155,3 +155,31 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
   - 그래서 zero-sum 대기 실행 3556301 을 멈추고 새 대기 실행 1307204 로 바꿨다. 순서: g8 재실행 대기 (3253756) 가 끝나면 → 죽은 로그를 `_segv` 로 옮기고 grb g9 r = 0.1 재실행 → 내 Julia 가 없으면 zero-sum all.
   - 다시 죽으면 표에서는 못 푼 판으로 세고 각주를 단다.
 - **Ours+G 시드 1 결과 (TL 3,600 s, 서버 16 스레드).** r = 0.1 은 3/14 Optimal (지리 4·10·15). 지리 1~8 은 bd 와 겹쳐 돌아 재실행 대기 중이고, 지리 9 는 segfault 로 재실행 대기 중이다. r = 0.3 은 0/15 이고, 간격 0.8%~215% (지리 13 만 1% 아래). 같은 칸의 Ours 는 r = 0.1 이 15/15, r = 0.3 이 14/15.
+
+## 9. 12-05 밤: 범용 bilevel 풀이기 (MibS) 비교 준비 (사용자 "둘 다 진행")
+
+- **설치.** COIN-OR 공식 MibS 1.2.2 빌드를 GitHub 릴리스 (coin-or/MibS, releases/1.2.2) 에서 받았다.
+  - PC: Windows msvc17 zip (25 MB), `C:/Users/user/mibs_1.2.2`.
+  - 서버: Ubuntu22 static tar (24 MB), `~/opt/mibs-1.2.2`. 서버에는 g++ 가 없어 미리 빌드된 판을 썼다.
+  - 이 빌드의 하위 MILP 풀이기는 SYMPHONY (기본) 와 Cbc 이고, LP 는 Clp 다. 소스상 하위 풀이기 선택지는 Cbc·SYMPHONY·CPLEX 이며, CPLEX 는 이 빌드에 없다. **Gurobi 는 지원하지 않는다.**
+  - 문서 예제와, 하위 연속 변수가 있는 변형 예제 모두 바르게 푼다.
+- **작성기** `nonzero_sum/nz_mibs.jl`. zero-sum Belief-DR (ε̂ = 0) 을 min–max MIBLP 로 쓴다.
+  - follower 2 단계 LP 의 KKT 를 이진 + big-M 으로 쓴다. big-M 은 max-flow 절단형 쌍대에서 증명한 값이다 (π ≤ d_s, κ ≤ 1, 여유는 용량 상한).
+  - CVaR 는 (1−β)S 개 최악 선택 이진으로 쓴다 (q̂ 균등, (1−β)S 정수일 때).
+  - 출력은 MPS + 이름 기반 aux. ε̂ > 0 은 ν·φ 곱이 남아 MIBLP 가 아니므로 오류를 낸다.
+- **검증** `docs/nz_ccg_bnp_scripts/mibs/mibs_val.jl`. 고정 x̄ 에서 big-M MILP 와 indicator KKT (`nz_kkt_value`, big-M 없음) 를 비교했다.
+
+| 인스턴스 (Abilene 시드 42, γ 1, ε̃ 0.2) | x̄ | indicator | big-M MILP | Ours |
+|---|---|---|---|---|
+| S 2, β 0 | {5} | 10.366333 | 10.366332 (0.0 s) | x\* = {5}, [10.315, 10.366] |
+| S 2, β 0 | {4} 외 6 점 | 21.514040 | 21.514040 | — |
+| S 5, β 0.4 | {5} | 11.813691 | 11.813691 (0.2 s) | x\* = {5}, [11.755, 11.814] |
+| S 5, β 0.4 | {4}, {12} | 21.170829 (TL, 상한 21.91) | 21.170829 (0.4 s) | — |
+
+- **MibS 결과 (PC, 한 번씩).**
+  - S 5, β 0.4, 기본 설정: 600 s 에 62,029 노드, 해 없음 (하한 0).
+  - S 2, β 0, 기본 설정 (분수 변수 분기): 900 s 에 647,599 노드, 해 없음.
+  - 같은 판에 `-MibS_branchStrategy 1` (x 먼저 분기): 144 노드, incumbent x = {4} 값 21.514 (위 표의 참값과 같음), 간격 2,151%. x 를 고정한 하위 MILP 두 번에 735 s 가 들었다 (SYMPHONY, 같은 MILP 를 Gurobi 는 0.1 s).
+  - `-MibS_feasCheckSolver Cbc`: 하위 MILP 하나를 푸는 중에 600 s 제한을 넘겨 바깥 700 s 시간 제한으로 끊김, 해 없음.
+- **판단.** 정식화는 맞다. 다만 MibS 의 실패는 대부분 하위 MILP 풀이기 (SYMPHONY·Cbc) 속도에서 온다. 그래서 그대로 내면 풀이기 비교가 된다. 범용 기준 조합 (MibS + BD-KKT (Gurobi) / CPLEX 판 MibS) 은 사용자 결정 대기.
+- **덧붙임.** zero-sum Ours 의 RESULT 줄은 belief 모드에서도 delta 에 ZDELTA 환경 변수 값 (기본 0.1) 을 찍는다. 머리 줄의 δ Inf 가 실제 값이다.
