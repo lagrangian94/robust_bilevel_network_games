@@ -1,0 +1,92 @@
+runs 150; final decision differs from the candidate-restricted one: {'B0.1': 3, 'B0.2': 5, 'B0.3': 9, 'C0.1': 6, 'C0.2': 14, 'C0.3': 20}
+decision differs from Nominal (runs): D0.1 46, D0.2 73, D0.3 84, B0.1 86, B0.2 106, B0.3 106, C0.1 96, C0.2 113, C0.3 127, Cd0.0 117, Cd0.6 127
+
+TABLE loc-value PANEL A (zeta = 0, rho 0.75): q95 / (mean) improvement over Nominal (%)
+   gamma                       100               30               10                3                1              0.5              0.3              0.1
+   TV distance                0.04             0.07             0.12             0.21             0.35             0.46             0.54             0.71
+   Data-DR 0.1      -0.46 ( -0.78)   -0.37 ( -0.79)    0.00 ( -0.84)    0.83 ( -0.83)    1.67 ( -1.00)    2.07 ( -1.17)    3.12 ( -1.28)    3.74 ( -1.60)
+   Data-DR 0.2      -1.37 ( -1.87)   -1.26 ( -1.88)   -0.69 ( -1.94)    0.56 ( -1.89)    1.64 ( -2.11)    2.07 ( -2.30)    3.43 ( -2.52)    4.29 ( -3.00)
+   Data-DR 0.3      -1.89 ( -2.44)   -1.70 ( -2.44)   -1.24 ( -2.51)    0.17 ( -2.49)    1.36 ( -2.75)    1.85 ( -2.93)    3.29 ( -3.18)    4.17 ( -3.82)
+   Belief-DR 0.1    -0.25 ( -0.84)    0.20 ( -0.59)    0.66 ( -0.32)    0.88 ( -0.06)    0.91 (  0.15)    1.26 (  0.16)    1.11 (  0.28)    1.82 (  0.38)
+   Belief-DR 0.2    -0.81 ( -1.37)   -0.36 ( -1.15)    0.05 ( -0.89)    0.62 ( -0.55)    1.35 ( -0.25)    1.59 ( -0.11)    1.68 ( -0.01)    2.47 (  0.14)
+   Belief-DR 0.3    -1.36 ( -1.95)   -0.94 ( -1.72)   -0.52 ( -1.46)    0.23 ( -1.16)    0.90 ( -0.85)    1.60 ( -0.61)    2.35 ( -0.40)    2.65 ( -0.35)
+   Coupled-DR 0.1   -0.37 ( -1.27)    0.18 ( -1.03)    1.05 ( -0.85)    2.24 ( -0.60)    3.04 ( -0.58)    3.52 ( -0.62)    4.23 ( -0.68)    4.64 ( -0.88)
+   Coupled-DR 0.2   -2.47 ( -3.49)   -1.62 ( -3.26)   -0.42 ( -3.09)    1.92 ( -2.71)    4.35 ( -2.58)    5.72 ( -2.49)    7.03 ( -2.61)    8.90 ( -2.80)
+   Coupled-DR 0.3   -4.71 ( -5.66)   -3.82 ( -5.44)   -2.43 ( -5.23)    0.47 ( -4.72)    4.03 ( -4.48)    6.48 ( -4.20)    9.26 ( -4.22)   11.94 ( -4.58)
+
+TABLE loc-value PANEL B (gamma = 10, rho 0.75): q95 / (mean) improvement over Nominal (%)
+   zeta                          0              0.5                1                2                5
+   TV distance                0.12             0.22             0.34             0.45             0.52
+   Data-DR 0.1       0.00 ( -0.84)    0.69 ( -0.89)    1.34 ( -1.02)    1.86 ( -1.02)    1.89 ( -1.18)
+   Data-DR 0.2      -0.69 ( -1.94)    0.43 ( -1.95)    1.13 ( -2.07)    1.95 ( -2.07)    2.02 ( -2.32)
+   Data-DR 0.3      -1.24 ( -2.51)    0.01 ( -2.54)    0.95 ( -2.67)    1.73 ( -2.69)    1.99 ( -2.97)
+   Belief-DR 0.1     0.66 ( -0.32)    0.87 ( -0.03)    1.06 (  0.13)    0.86 (  0.19)    1.48 (  0.27)
+   Belief-DR 0.2     0.05 ( -0.89)    0.63 ( -0.60)    1.29 ( -0.31)    1.24 ( -0.15)    1.93 (  0.02)
+   Belief-DR 0.3    -0.52 ( -1.46)    0.08 ( -1.16)    0.84 ( -0.81)    1.43 ( -0.59)    2.05 ( -0.50)
+   Coupled-DR 0.1    1.05 ( -0.85)    2.08 ( -0.62)    2.87 ( -0.53)    3.03 ( -0.52)    3.27 ( -0.59)
+   Coupled-DR 0.2   -0.42 ( -3.09)    1.82 ( -2.73)    3.61 ( -2.53)    4.62 ( -2.40)    5.68 ( -2.46)
+   Coupled-DR 0.3   -2.43 ( -5.23)    0.15 ( -4.76)    3.26 ( -4.34)    5.10 ( -4.15)    6.47 ( -4.17)
+   panel A best q95 per column (Nominal 0 if all negative): N B0.1 C0.1 C0.1 C0.2 C0.3 C0.3 C0.3
+   panel B best q95 per column (Nominal 0 if all negative): C0.1 C0.1 C0.2 C0.3 C0.3
+
+ALL 30 cells (gamma <= 10), rho 0.75: q95 / mean improvement (%), clustered SE of q95, ratio of sums of q95, win/tie/lose of q95 vs Nominal
+   Data-DR 0.1        2.26 (1.16) /  -1.20   ratio of sums   1.60   22/69/ 8
+   Data-DR 0.2        2.43 (1.39) /  -2.37   ratio of sums   1.70   32/51/16
+   Data-DR 0.3        2.25 (1.49) /  -3.03   ratio of sums   1.51   35/44/21
+   Belief-DR 0.1      1.25 (0.68) /   0.20   ratio of sums   0.73   32/43/25
+   Belief-DR 0.2      1.60 (0.87) /  -0.11   ratio of sums   0.98   40/30/30
+   Belief-DR 0.3      1.77 (0.77) /  -0.60   ratio of sums   1.07   40/31/30
+   Coupled-DR 0.1     3.46 (1.04) /  -0.68   ratio of sums   2.74   44/36/20
+   Coupled-DR 0.2     5.79 (1.34) /  -2.59   ratio of sums   4.72   55/25/20
+   Coupled-DR 0.3     6.83 (1.54) /  -4.36   ratio of sums   5.46   61/16/22
+   delta 0            6.58 (1.36) /  -3.17   ratio of sums   5.31   60/23/18
+   Product            6.18 (1.64) /  -5.45   ratio of sums   4.79   58/16/26
+   q95 Coupled-DR 0.2 vs Data-DR 0.2 over instance x cell: better 43%, tie 34%, worse 23%
+
+by gamma (averaged over zeta), rho 0.75, q95 improvement (%):    g=10    g=3    g=1  g=0.5  g=0.3  g=0.1
+   Data-DR 0.1        1.16   1.66   2.00   2.38   3.02   3.36
+   Data-DR 0.2        0.97   1.67   2.17   2.60   3.34   3.85
+   Data-DR 0.3        0.69   1.36   2.03   2.43   3.23   3.75
+   Belief-DR 0.1      0.99   1.11   1.21   1.24   1.35   1.62
+   Belief-DR 0.2      1.03   1.31   1.61   1.74   1.86   2.08
+   Belief-DR 0.3      0.78   1.14   1.65   2.00   2.33   2.75
+   Coupled-DR 0.1     2.46   3.00   3.31   3.54   4.06   4.42
+   Coupled-DR 0.2     3.06   4.22   5.39   6.15   7.25   8.67
+   Coupled-DR 0.3     2.51   4.03   5.82   7.55   9.40  11.65
+
+DISAPPOINTMENT P(out-of-sample CVaR > own in-sample value), rho 0.75 (%) by zeta and all (SE)
+   Nominal            51.8   51.9   51.9   52.1   52.2     52.0 (1.0)
+   Data-DR 0.1        35.3   38.4   40.5   41.7   42.4     39.6 (1.6)
+   Data-DR 0.2        31.6   34.5   36.8   38.3   39.2     36.1 (1.8)
+   Data-DR 0.3        30.0   32.7   34.8   36.4   37.4     34.3 (1.9)
+   Belief-DR 0.1      33.5   36.2   38.2   39.2   39.9     37.4 (0.8)
+   Belief-DR 0.2      27.0   29.7   32.0   33.5   34.2     31.3 (0.8)
+   Belief-DR 0.3      23.6   26.3   28.8   30.2   31.0     28.0 (1.0)
+   Coupled-DR 0.1     19.3   22.3   25.7   27.8   28.9     24.8 (0.7)
+   Coupled-DR 0.2     10.1   11.3   13.5   15.5   16.7     13.4 (0.6)
+   Coupled-DR 0.3      6.1    6.7    7.8    9.3   10.1      8.0 (0.5)
+   share bounded (excess <= 0) at r = 0.2 and upper quartile of the excess by zeta:
+   N      bounded 48.0%  q75   6.25   7.56   8.79   9.85  10.43
+   B0.2   bounded 68.7%  q75   0.58   1.55   2.68   3.44   3.90
+   D0.2   bounded 63.9%  q75   1.63   2.65   3.65   4.55   5.23
+   C0.2   bounded 86.6%  q75  -2.20  -1.71  -1.18  -0.72  -0.47
+
+TABLE loc-coupling (r = 0.3, 30 cells): q95 / mean improvement over Nominal (%)
+   world               delta 0        delta r/3     Product (2r)
+   rho 0         3.64 /  -4.17    4.08 /  -5.36    4.11 /  -6.47
+   rho 0.75      6.58 /  -3.17    6.83 /  -4.36    6.18 /  -5.45
+   rho 1         6.87 /  -2.82    7.07 /  -3.99    6.25 /  -5.11
+
+TABLE loc-mech (150 runs): capacity beyond commitments | decrease of commitments (belief worst 10) | worst-10 damage in %% of Nominal's in-sample cost: true dist. / belief / both
+   Nominal            109   27.6  |  5.10   5.44  10.42
+   Data-DR 0.1         81   30.7  |  3.37   5.50   9.34
+   Belief-DR 0.1      109   20.4  |  5.23   3.13   8.51
+   Coupled-DR 0.1      92   22.4  |  3.84   3.76   7.58
+   Data-DR 0.2         68   31.2  |  2.49   5.06   8.59
+   Belief-DR 0.2      109   20.3  |  5.11   2.89   8.21
+   Coupled-DR 0.2      74   15.5  |  3.05   2.77   5.62
+   Data-DR 0.3         60   32.5  |  2.13   5.08   8.43
+   Belief-DR 0.3      107   20.2  |  4.89   2.75   8.07
+   Coupled-DR 0.3      65   13.4  |  2.55   2.29   4.76
+
+draft figures written (docs/figs/nz_location_takeorpay/*_new_draft)
