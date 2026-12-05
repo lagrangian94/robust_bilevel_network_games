@@ -107,3 +107,8 @@
 - 크기는 대체로 줄었다 (Coupled-DR 30 칸 평균 q95 개선 7.9 → 5.8, r = 0.2).
 - 문장을 고쳐야 하는 곳은 네 군데: Coupled-DR 이 항상 최대 (γ = 30 예외), Data-DR 의 2 배 (r = 0.1 예외), Belief-DR 의 4 배, δ 에 따른 차이 ≤ 0.3.
 - 그림 두 개 (fig:loc-zeta, fig:loc-disappoint) 의 새 판 시안은 `*_new_draft.png`. 원고 반영 (표·본문·그림) 은 사용자 확인 뒤.
+
+## 7. 원고 반영 (2026-12-05)
+
+- 사용자 결정 "둘 다 해": 원고 저장소 75f2743 에서 6.1 절 표 loc-value (a)(b)·loc-coupling·loc-mech, 본문 숫자, 그림 `figs/loc_value_zeta.pdf`·`figs/loc_disappoint_zeta.pdf` (새 자료, 옛 형식) 를 교체. 생성 스크립트 `docs/nz_location_takeorpay_scripts/tex_loc_value_rerun.py`.
+- 3 절의 네 문장은 이렇게 고침: Coupled-DR 최대는 TV 0.12 부터 (0.07 에서는 Belief-DR·Coupled-DR r 0.1 만 0.20·0.18% 개선), Data-DR 의 1.5~3.0 배·Belief-DR 의 2.8~3.9 배, δ 에 따른 차이 0.8% 이내 (가치 변화 1% 미만). Belief-DR r 0.1 이 TV 0.34 이상에서 평균 비용도 낮춘다는 문장 추가.
