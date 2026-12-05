@@ -49,7 +49,8 @@ function zs_instance(S, lamU)
     w = round(0.5 * γ * median(caps[findall(intd[1:Kz]), :]); digits=4)
     Random.seed!(ZSEED); v = zeros(Kz, S)
     for k in 1:Kz, s in 1:S; v[k, s] = intd[k] ? (rand() < 0.75 ? 1.0 : 0.0) : 0.0; end
-    td = make_true_dro_data(net, caps, fill(1.0 / S, S), ZEPS, ZEPS; w=w, lambda_U=lamU, gamma=γ, beta=ZBETA, v_scenarios=v)
+    epsh = MODEL == "belief" ? 0.0 : ZEPS     # gen_zs.py 2026-12-05: ccgbp 의 MODEL (coupled | belief) 를 zero-sum 에도 (Belief-DR = ε̂ 0, 결합 없음)
+    td = make_true_dro_data(net, caps, fill(1.0 / S, S), epsh, ZEPS; w=w, lambda_U=lamU, gamma=γ, beta=ZBETA, v_scenarios=v)
     nd0 = nz_from_true_dro(td)
     card = Tuple{Vector{Int},Int}[]
     if NET != "grid5x5"
@@ -59,7 +60,7 @@ function zs_instance(S, lamU)
     # linmin 의 탐욕이 정확하려면 카디널리티 집합이 서로 겹치지 않아야 함 (전체 상한 γ 와 함께 laminar matroid)
     length(card) == 2 && !isempty(intersect(card[1][1], card[2][1])) && error("zs_instance: source·sink 집합이 겹침 (linmin 탐욕이 정확하지 않음)")
     nd0.meta[:omp_card] = card; nd0.meta[:network] = NET; nd0.meta[:w] = w; nd0.meta[:K] = 1; nd0.meta[:nB] = nd0.nx
-    ndz = nz_with_delta(nd0, ZDELTA)
+    ndz = nz_with_delta(nd0, MODEL == "belief" ? Inf : ZDELTA)
     ZBOX == "1" && nz_set_box!(ndz)      # gen_zs.py 2026-12-04: 볼마다 폭 ε/√S 상자
     return ndz, td
 end
@@ -77,11 +78,14 @@ assert 'push!(cons, @constraint(M, ps <= pd[e.k, s])); push!(cons, @constraint(M
 
 # (3) 인스턴스 생성
 lines = t.split('\n')
-ix = [i for i, l in enumerate(lines) if l.startswith('nd = make_loc_tkp(')]
+# 2026-12-05: ccgbp.jl 의 인스턴스 줄이 INST (geo | L) 갈래 세 줄이 됨 → 세 줄을 zero-sum 인스턴스 한 줄로
+ix = [i for i, l in enumerate(lines) if l.startswith('nd = INST == "geo" ?')]
 assert len(ix) == 1, ix
+assert lines[ix[0] + 1].startswith('    make_loc_tkp(') and lines[ix[0] + 2].startswith('    Base.invokelatest(make_loc_tkp_L'), lines[ix[0]:ix[0] + 3]
+del lines[ix[0] + 1:ix[0] + 3]
 lines[ix[0]] = ('nd, td_zs = zs_instance(parse(Int, envf("S", "10")), LAMU)\n'
-                '@printf("  [zero-sum] net %s, seed %d, S %d, 호 %d (차단 가능 %d), γ %d, w %.4f, ε̂ = ε̃ = %.2f, β %.2f, δ %.3f, 상자 %s, λᵁ %.1e, 카디널리티 %s\\n", '
-                'NET, ZSEED, nd.S, nd.nx, count(nd.x_allowed), nd.gamma, nd.meta[:w], ZEPS, ZBETA, ZDELTA, haskey(nd.meta, :box) ? "켬" : "끔", LAMU, string([(length(a), b) for (a, b) in nd.meta[:omp_card]]))')
+                '@printf("  [zero-sum] net %s, seed %d, S %d, 호 %d (차단 가능 %d), γ %d, w %.4f, model %s, ε̂ %.2f, ε̃ %.2f, β %.2f, δ %.3f, 상자 %s, λᵁ %.1e, 카디널리티 %s\\n", '
+                'NET, ZSEED, nd.S, nd.nx, count(nd.x_allowed), nd.gamma, nd.meta[:w], MODEL, nd.eps_hat, nd.eps_tilde, ZBETA, nz_delta(nd), haskey(nd.meta, :box) ? "켬" : "끔", LAMU, string([(length(a), b) for (a, b) in nd.meta[:omp_card]]))')
 t = '\n'.join(lines)
 
 # (4) HUCAP 은 입지 전용
