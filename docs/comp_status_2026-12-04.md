@@ -143,3 +143,9 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
 | T2 | belief 컷 효용을 따로 검증한 뒤 넣을지 결정 | "빌리프컷 효용성을 다시한번 따로 검증하고 넣지말지 고민하기로" | 미정 | 지금 서버 Benders 판은 모두 belief 컷을 켰다 (입지 `run_loc_tkp.jl` 의 LT_BELIEF 기본 1, zero-sum `run_zs_bd.jl` 의 belief_cuts=true). 끄는 스위치 `belief_cuts=false` 가 이미 있다 (2026-11-01 2×2 ablation 의 네 번째 칸). B&P (Ours) 는 belief 를 블록 (열) 로 쓰는 방법이라 belief 컷을 끄는 대상이 아니다. 후보: 빼기, 비중 낮추기. 결정 전까지 원고 기여 3 의 belief 컷 문장과 zero-sum 표의 Ours−B·Belief 열은 보류 |
 
 - 6 절의 "단일 수준 모형을 만들 수 없다" 는 부정확하다. 다항 크기 MILP 는 문제가 Σ₂ᵖ-완전이라 Σ₂ᵖ = NP 가 아니면 없지만, 지수 크기 확장형 (모든 follower 형의 블록, 또는 모든 x 의 affine cut) 은 있다. 12-05 분석을 원고에 옮길지는 사용자 확인 뒤.
+- **12-05 낮 갱신.**
+  - T2 결정: "이미 빌리프컷이 켜져 있다면 그냥 본문에는 아주 짧게 언급". ablation 열 없이 Benders 방법 문단에 한 줄 (paper 66abc90, push 전).
+  - E-G (모든 x 열거 + Gurobi) 는 뺀다 (사용자: "제대로 된 벤치마크 모델이 아니야, x 공간이 작다는 부정적 뉘앙스만").
+  - 모든 follower 형을 미리 열거한 확장형도 뺀다. x 와 무관하게 만들 수는 있지만 recourse 쌍대 꼭짓점·활성 집합·꼭짓점 열거가 모두 지수다.
+  - 반지름: ε̂ 는 보정하지 않는다. 표본 수로 해석해 원고에 적었다 (균등 참분포 S = 10 에서 95% TV 덮음 반지름 0.1·0.2·0.3 ↔ 표본 약 300·75·30 개, 모의 실험). ε̃·δ 는 모형 매개변수로 두고 coupling 표로 보인다.
+  - 범용 bilevel 솔버 비교 후보: ε̂ = 0 (Belief-DR) 은 KKT 상보성 이진과 CVaR 최악 (1−β)S 개 선택으로 min–max MIBLP 가 되어 MibS 에 넣을 수 있다. ε̂ > 0 은 ν·φ 곱이 남아 안 된다. 진행은 사용자 결정 대기.
