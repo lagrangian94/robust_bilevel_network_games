@@ -183,3 +183,16 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
   - `-MibS_feasCheckSolver Cbc`: 하위 MILP 하나를 푸는 중에 600 s 제한을 넘겨 바깥 700 s 시간 제한으로 끊김, 해 없음.
 - **판단.** 정식화는 맞다. 다만 MibS 의 실패는 대부분 하위 MILP 풀이기 (SYMPHONY·Cbc) 속도에서 온다. 그래서 그대로 내면 풀이기 비교가 된다. 범용 기준 조합 (MibS + BD-KKT (Gurobi) / CPLEX 판 MibS) 은 사용자 결정 대기.
 - **덧붙임.** zero-sum Ours 의 RESULT 줄은 belief 모드에서도 delta 에 ZDELTA 환경 변수 값 (기본 0.1) 을 찍는다. 머리 줄의 δ Inf 가 실제 값이다.
+- **12-05 밤 결정과 큐.**
+  - MIX++ 는 쓰지 않는다. 실행 파일 + 저자 라이선스 요청 + CPLEX 12.7 이 필요하고, 받는 문제는 MibS 와 같이 Belief-DR 뿐이다.
+  - MibS 는 가볍게 남긴다 (사용자 "남기고 가볍게"). Silva 처럼 본문 한 문단 + 부록 표.
+  - P2 는 세 방법으로 바꿨다 (사용자 "(나) 로 해봐"). Ours (Ω + α-B&B), Ours+G (Ω + Gurobi), Ours+K (KKT 비볼록 MIQP + Gurobi, S = 10 만, `ORACLE=kkt`).
+    - PC 시험 L4 시드 1 S 10: Ours+K 의 KKT oracle 이 같은 x̄ 를 300 s 씩 두 번 풀고도 incumbent 가 없음 → TL 간격 200% (Ours 47 s Optimal).
+  - 원고 논리 (사용자): oracle 절에서 KKT MIQP 대신 쌍선형 Ω 를 쓰는 이유를 주장하고, P2 가 두 가지를 보인다.
+    - Ours+G 대 Ours+K: 정식화의 가치.
+    - Ours 대 Ours+G: spatial B&B 의 가치.
+    - 한계: ε̂ = 0 이면 KKT 가 MILP 가 되어 빠르다. 그래서 주장 범위는 ε̂ > 0.
+  - 서버.
+    - wt_p2 를 a41ca25 로 옮기고 `srv_p2_queue.sh`·`srv_mibs_queue.sh` 를 `~/rbng_runs` 에 올렸다.
+    - MibS 대기 실행 2677090 은 P2 대기 실행 (2366739) 뒤에 돈다.
+    - MibS 판 구성: zero-sum 다섯 망 시드 42, γ 2, S 10, Belief-DR, MibS 기본 설정·Ours, 모두 단일 스레드, TL 3,600 s.
