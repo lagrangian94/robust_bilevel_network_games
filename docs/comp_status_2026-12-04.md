@@ -134,3 +134,12 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
   4. 대기 실행 3556301 을 걸었다. 입지 마지막 대기 (3253756) 가 끝나고 내 Julia 가 없으면 시작한다.
 - **시간 (추정).** 입지 큐가 12-07 밤에 끝나면 zero-sum 이 이어진다. Ours 175 판은 PC 에서 r = 0.1 50 판이 약 2.5 시간이었고 크기 2 (γ = 3, S = 20) 는 예전 서버 20 판에 8.6 시간이었으므로 약 20 시간. Ours+G·Benders 각 175 판은 처음 돌리는 조합이라 TL 1 시간을 다 쓰는 판의 비율에 따라 각 1~3 일. **모두 끝나는 때는 12-10~12-13 사이로 본다.**
 - **남은 질문.** 무작위 입지 행 (L4·L3) 의 Ours·Ours+G·Benders 판 (md 11.42) 은 PC 12 스레드 판이다 (규칙 문서 B3). 같은 기계 원칙이면 이 행도 서버에서 다시 돌려야 하고, 계획한 Benders + Gurobi oracle (작은 인스턴스) 도 서버에서 돌린다. 사용자 결정 대기.
+
+## 8. 12-05 TODO (사용자 결정, 나중에 할 일)
+
+| # | 할 일 | 사용자 말 | 범위·비용 (추정) | 메모 |
+|---|---|---|---|---|
+| T1 | 가치 절 결정을 정확 해법으로 다시 풀기 | "가치결정은 나중에 이그잭틀리 다시 풀어서 정확히 본다 가정하고 그건 엠디에 todo로" | 입지: 150 인스턴스 × r 세 값 × Belief·Coupled·Product (Nominal·Data-DR 은 x 마다 LP 라 이미 정확). zero-sum: 50 × r 세 값 × Belief·Coupled | zero-sum Coupled-DR 은 서버 큐 주 표 (가치 실험 50 개, 같은 집합 main3) 의 Ours 결정을 그대로 쓸 수 있다. 입지 계산 표 지리는 시나리오 추출이 달라 따로 돌린다. 입지 Coupled 450 판만 Ours SGM 319~860 s 로 약 80~110 시간, 세 모형이면 그 세 배 안팎 (서버 한 대, 한 번에 한 판). 끝나면 OOS 를 다시 평가하고 국소 탐색 결정과 몇 개가 바뀌는지 보고한다. 원고의 "in-sample values are lower bounds" 문장들과 빨간 메모 "Certify a sample" 을 지운다 |
+| T2 | belief 컷 효용을 따로 검증한 뒤 넣을지 결정 | "빌리프컷 효용성을 다시한번 따로 검증하고 넣지말지 고민하기로" | 미정 | 지금 서버 Benders 판은 모두 belief 컷을 켰다 (입지 `run_loc_tkp.jl` 의 LT_BELIEF 기본 1, zero-sum `run_zs_bd.jl` 의 belief_cuts=true). 끄는 스위치 `belief_cuts=false` 가 이미 있다 (2026-11-01 2×2 ablation 의 네 번째 칸). B&P (Ours) 는 belief 를 블록 (열) 로 쓰는 방법이라 belief 컷을 끄는 대상이 아니다. 후보: 빼기, 비중 낮추기. 결정 전까지 원고 기여 3 의 belief 컷 문장과 zero-sum 표의 Ours−B·Belief 열은 보류 |
+
+- 6 절의 "단일 수준 모형을 만들 수 없다" 는 부정확하다. 다항 크기 MILP 는 문제가 Σ₂ᵖ-완전이라 Σ₂ᵖ = NP 가 아니면 없지만, 지수 크기 확장형 (모든 follower 형의 블록, 또는 모든 x 의 affine cut) 은 있다. 12-05 분석을 원고에 옮길지는 사용자 확인 뒤.
