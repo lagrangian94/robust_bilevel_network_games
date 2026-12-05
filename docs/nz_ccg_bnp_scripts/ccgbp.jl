@@ -79,14 +79,24 @@ const TB_CMAX = parse(Int, envf("TB_CMAX", "10"))        # v17: tabu 한 번에 
 (TB_START >= 1 && TB_IT >= 1 && TB_NS >= 1 && TB_LEN >= 1 && TB_CMAX >= 1) || error("ccgbp: TB_* 는 1 이상")
 ORCL_THETA + TREE_SHARE < 1 || error("ccgbp: ORCL_THETA + TREE_SHARE 는 1 보다 작아야 함 (여유 = |UB| 와 |mval| 차이)")
 const SEED = parse(Int, envf("SEED", "1"))     # 2026-11-30: 수요 시나리오 시드 (S = 20 시드 2~4 큐). 기본 1 = 지금까지의 모든 판
-nd = make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=RR, eps_tilde=RR, delta=RR / 3, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3")))
+# 2026-12-05 (계획 C4·P2, MibS 비교, 사용자 "둘 다 진행"): 인스턴스 계열과 모형을 환경 변수로. 기본값은 지금까지의 모든 판과 같다.
+#   INST  = geo (기본, 지리 15: make_loc_tkp, GEO = 지리 번호) | L (무작위 L 인스턴스: make_loc_tkp_L, GEO = L 번호, N_B 는 LSPEC)
+#   MODEL = coupled (기본, ε̂ = ε̃ = r, δ = r/3) | belief (Belief-DR: ε̂ = 0, ε̃ = r, 결합 없음)
+const INST = envf("INST", "geo"); const MODEL = envf("MODEL", "coupled")
+INST in ("geo", "L") || error("ccgbp: INST = geo | L")
+MODEL in ("coupled", "belief") || error("ccgbp: MODEL = coupled | belief")
+const EPSH = MODEL == "coupled" ? RR : 0.0; const DELT = MODEL == "coupled" ? RR / 3 : Inf
+INST == "L" && include(joinpath(root, "nonzero_sum", "loc_tkp_L.jl"))
+nd = INST == "geo" ?
+    make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3"))) :
+    Base.invokelatest(make_loc_tkp_L; L=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU)
 @printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g, 시드 %d\n", ETA, MU, MU_MAX, LAMU, MU * ETA, SEED)
 @printf("  [설정] oracle 풀이기 %s\n", ORACLE == "grb" ? "grb (Ω 를 Gurobi NonConvex 로 직접), GRB_CFG [" * GRB_CFG_STR * "]" : "abb (α-B&B)")
 K = nd.meta[:K]; nx = nd.nx; m, ny = nz_m(nd), nz_ny(nd); A = nd.A; XE = nz_xentries(nd); S = nd.S
 NT = Threads.nthreads()
 @printf("--- ccgbp 2026-11-29 수정: 루트 정확 CG %s (start 면 1 단계 끝, 상한 %.0fs), 가격 MILP 블록 약쌍대 %s, 2 단계 열 생성 마감 검사\n", ROOT_EXACT, ROOT_CAP, PRICE_WD ? "켬" : "끔")
 @printf("--- ccgbp (기본 판 = v17) | tabu 가격 %s: 시작 %d·걸음 %d·이웃 %d·tabu 길이 %d·열 상한 %d) | ccgbp v16 (v15 + 1 단계 총량 몫 %.2f·TL = %.0fs) | ccgbp v15 (v14 + oracle 패치 %s 인자 %s, 1 단계 결론 없으면 누적 %.0fs 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 %.0fs (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ %.2f, 나무 몫 %.2f, 루트 정확 CG %s; HUCAP=%s, resp=%s; 평가기 κ 단계 %s) | SB_K %d PH1 %s ORCL_TL %.0f PSTOP %s\n",
-        TABU ? "켬" : "끔", TB_START, TB_IT, TB_NS, TB_LEN, TB_CMAX, PH1_SHARE, PH1_SHARE * TL, isempty(ABB_PATCH) ? "없음" : basename(ABB_PATCH), string(ORCL_KW), PH1_TOT, PH1_CAP, ORCL_THETA, TREE_SHARE, ROOT_EXACT, HUCAP, ORCL_RESP, string(_BCCG_KAPPAS), SB_K, PH1, ORCL_TL, PSTOP); @printf(" g=%d coupled r=%.2f S=%d, 스레드 %d, tol %.1e, μ %.3g, η %.3g, NS %d, SEED_ALL %s, NTOP %d, CGTOL %.1e\n", GEO, RR, S, NT, TOL, MU, ETA, NS, SEED_ALL, NTOP, CGTOL); flush(stdout)
+        TABU ? "켬" : "끔", TB_START, TB_IT, TB_NS, TB_LEN, TB_CMAX, PH1_SHARE, PH1_SHARE * TL, isempty(ABB_PATCH) ? "없음" : basename(ABB_PATCH), string(ORCL_KW), PH1_TOT, PH1_CAP, ORCL_THETA, TREE_SHARE, ROOT_EXACT, HUCAP, ORCL_RESP, string(_BCCG_KAPPAS), SB_K, PH1, ORCL_TL, PSTOP); @printf(" inst %s g=%d model %s r=%.2f (ε̂ %.2f, δ %.3g) S=%d, 스레드 %d, tol %.1e, μ %.3g, η %.3g, NS %d, SEED_ALL %s, NTOP %d, CGTOL %.1e\n", INST, GEO, MODEL, RR, EPSH, DELT, S, NT, TOL, MU, ETA, NS, SEED_ALL, NTOP, CGTOL); flush(stdout)
 wall = time()
 site(i) = (i - 1) ÷ K + 1
 al = findall(nd.x_allowed); sites = unique(site.(al))
