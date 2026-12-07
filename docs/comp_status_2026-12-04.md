@@ -253,6 +253,11 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
   - **죽은 판 둘.** 지리 5 r 0.3 이 15 분 만에 죽었다 (`nz Ω: DUAL_INFEASIBLE`, menu 단계 belief LP, `nz_benders.jl:428`). r 0.2 지리 1 도 같은 오류로 죽었다 (11 월 말, 원인 미조사). 이 두 판도 미해결로 센다.
 - 진단 스크립트: scratchpad `diag_bd_g9.jl` (저장소 코드는 고치지 않음).
 
+**12-07 13:30: 입지 큐가 모두 끝나고 zero-sum 이 시작됐다.**
+- 입지 세 방법 × 반지름 세 값의 최종 표는 md 11.44 끝에 있다. Ours 는 30/30·29/30·28/30, Ours+G 는 3·1·0/15, Benders 는 0/15 셋.
+- zero-sum 첫 판 (grid5x5 시드 42 r 0.1) 은 Optimal 31.8486 로 PC 판과 같고, w 지문도 같다.
+- 시드 5~9 의 지문은 서버 첫 판이 나오면 PC 로그와 비교한다 (scratchpad `zs_fp.sh`).
+
 ### 10.4 남은 사용자 결정
 
 - Benders 칸: 지리 9 r 0.3 의 틀린 Optimal 과 죽은 두 판은 미해결 + 각주로 처리 (제안). cut 계수 10¹⁰ 은 원고에서 "Benders cut 계수가 λᵁ 에 비례해 커진다" 로 쓸 수 있다. 계수 조임 (이진 x 에서 유효) 이나 마스터 상태 확인을 넣고 Benders 를 다시 돌리는 방법도 있다 (서버 45 시간, 코드 수정이라 허락 필요).
