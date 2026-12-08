@@ -30,9 +30,9 @@ function nz_bd_kkt_benders(nd::NZData; optimizer, kkt_optimizer=optimizer, max_i
     wall = time(); iter = 0; status = :MaxIter
     while iter < max_iter
         iter += 1
-        optimize!(omp)
+        LB = _nz_omp_solve!(omp)                            # 2026-12-08: 상태 검사 + 증명된 하한 (objective_bound)
         x̄ = Float64.(value.(x) .> 0.5)
-        LB = objective_value(omp); w_LB = time() - wall
+        w_LB = time() - wall
         _rel(LB, UB) <= tol && (status = :Optimal; break)
         time() - wall > time_limit && (status = :TimeLimit; break)
         t0v = _t0_at(omp, t0, x̄)

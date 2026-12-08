@@ -46,8 +46,10 @@ _nz_oracle_banner(oracle, bnb, nworkers, gap, bnb_kw, resume=false) = oracle == 
     @sprintf("  [설정] 전역 oracle = α-B&B (%s), worker %d, gap %.0e, 이어 풀기 %s, bnb_kw = %s", string(nameof(_nz_bnb_solver(bnb))),
              nworkers, gap, resume ? "켬" : "끔", string(bnb_kw))
 
-function _nz_omp(nd::NZData; optimizer, t_lb=-1e7)
+function _nz_omp(nd::NZData; optimizer, t_lb=-1e7, cut_tighten::Bool=true)
     omp = Model(optimizer); set_silent(omp)
+    # cut_tighten (2026-12-08): _add_cut! 이 cut 계수를 조인다 (_nz_tighten_cut). 끄면 예전 판 그대로
+    cut_tighten && (omp.ext[:tighten] = (allowed=findall(nd.x_allowed), gamma=nd.gamma, L=Float64(t_lb)))
     # x 를 정확히 0/1 로 (2026-10-15). cut 의 x 계수는 λᵁ·π_Fᵁ 크기 (수백~수천) 라, 정수 허용오차 1e-5 안의 x (0.99999) 에서 t0 가
     # 반올림한 x̄ 의 cut 값보다 1e-6 상대 넘게 낮아질 수 있다 → menu 가 같은 cut 을 끝없이 다시 넣음 (pooled 거점별 한도 seed 10, 문서 §10.21)
     for (k, val) in (("IntegralityFocus", 1), ("IntFeasTol", 1e-9))
@@ -68,9 +70,52 @@ function _nz_omp(nd::NZData; optimizer, t_lb=-1e7)
     return omp, x, t0
 end
 
+"""
+cut 계수 조임 (coefficient strengthening, Savelsbergh 1994 의 MIP 전처리와 같은 논리). cut t₀ ≥ a + gᵀx 를 마스터의 실행가능 집합
+{x ∈ {0,1}ⁿ, x_i = 0 (i ∉ allowed), 1ᵀx ≤ γ, t₀ ≥ L} 위에서 같은 제약으로 바꾼다 (x 마다 max(L, cut) 가 같음).
+  · 양의 g_i: x_i = 0 일 때 cut 의 최댓값 a + U_γ(−i) 가 L 아래면 (그때 cut 은 여분), x_i 를 여집합으로 보고
+    a ← L − U_γ(−i), g_i ← g_i + (a_old − a_new). x_i = 1 에서 값은 같고 x_i = 0 에서는 L 이하로 남는다.
+  · 음의 g_i: x_i = 1 일 때 a + g_i + U_{γ−1}(−i) 가 L 아래면 g_i ← min(0, L − a − U_{γ−1}(−i)).
+  U_k(−i) = i 를 뺀 양의 계수 중 큰 것 k 개의 합 (카디널리티 외 제약은 무시 = 상계라 유효). 순차 적용하며 U 를 매번 다시 잰다.
+λᵁ = 10⁴ 인 입지 인스턴스에서 cut 계수가 |a|, |g| ~ 10¹⁰ 이고 (λᵁ·π_Fᵁ 항, nz_cut_from_solution) 대부분 x 에서 cut 이 L 아래라
+마스터 행의 계수 범위가 10¹⁰ 이 된다. 서버 Benders 지리 9 r 0.3 이 반복 1,790 에서 x = {} 를 Optimal 로 낸 것 (cut 은 모두 유효,
+마스터만 틀림) 을 이 범위의 수치 문제로 본다. 지리 9 cut 2,798 개에서 조임 뒤 범위 ~3·10⁷, 열거 동치 (상대 6e-10), 마스터 시간 −37%.
+"""
+function _nz_tighten_cut(a::Float64, g::Vector{Float64}, allowed::Vector{Int}, γ::Int, L::Float64)
+    g = copy(g)
+    topsum(excl, k) = (k <= 0 ? 0.0 : sum(Iterators.take(sort!([g[j] for j in allowed if j != excl && g[j] > 0]; rev=true), k); init=0.0))
+    for i in sort(filter(i -> g[i] > 0, allowed); by=i -> -g[i])
+        U = topsum(i, γ)
+        if a + U < L
+            anew = L - U; g[i] += a - anew; a = anew
+        end
+    end
+    for i in filter(i -> g[i] < 0, allowed)
+        U = topsum(i, γ - 1)
+        a + g[i] + U < L && (g[i] = min(0.0, L - a - U))
+    end
+    return a, g
+end
+
 function _add_cut!(omp, x, t0, cut)
-    haskey(omp.ext, :cuts) && push!(omp.ext[:cuts], (Float64(cut[:intercept]), Float64.(cut[:slope])))
-    return @constraint(omp, t0 >= cut[:intercept] + dot(cut[:slope], x))
+    a, g = Float64(cut[:intercept]), Float64.(cut[:slope])
+    if haskey(omp.ext, :tighten)
+        T = omp.ext[:tighten]; a, g = _nz_tighten_cut(a, g, T.allowed, T.gamma, T.L)
+    end
+    haskey(omp.ext, :cuts) && push!(omp.ext[:cuts], (a, g))
+    return @constraint(omp, t0 >= a + dot(g, x))
+end
+
+"실행 시작 시 한 줄: 마스터 구현"
+_nz_master_banner(cut_tighten) = "  [설정] 마스터: cut 계수 조임 " * (cut_tighten ? "켬" : "끔") * ", 상태 검사 (OPTIMAL 아니면 오류), 하한 = objective_bound (2026-12-08 판)"
+
+"""마스터 풀기 (2026-12-08). 상태가 OPTIMAL 이 아니면 오류 (예전에는 상태를 보지 않고 값을 읽었다). 하한은 objective_bound
+(MIPGap 안에서 멈춘 incumbent 값이 아니라 증명된 하한). 목적값이 −10⁷ 근처일 때 기본 MIPGap 10⁻⁴ 는 절대 ~10³ 까지 허용한다."""
+function _nz_omp_solve!(omp)
+    optimize!(omp)
+    st = termination_status(omp)
+    st == MOI.OPTIMAL || error("nz Benders 마스터: $st")
+    return objective_bound(omp)
 end
 
 """마스터의 t0 를 반올림한 x̄ 에서 다시 잰 값: max(value(t0), 기존 cut 들의 x̄ 값). 위반 판정은 이 값과 비교한다 — 마스터 해의 x 가
@@ -275,7 +320,8 @@ end
 function nz_standard_benders(nd::NZData; optimizer, max_iter=200, tol=1e-4, oracle_time=600.0, boost_time=3600.0,
                              oracle::Symbol=:alpha_bnb, bnb::Symbol=:dr, oracle_gap=1e-5, nworkers=12, bnb_kw=NamedTuple(),
                              mw::Bool=true, vi::Bool=false, verbose=true, time_limit=Inf,
-                             local_first::Bool=false, local_time=60.0, oracle_remaining::Bool=false, oracle_resume::Bool=true)
+                             local_first::Bool=false, local_time=60.0, oracle_remaining::Bool=false, oracle_resume::Bool=true,
+                             cut_tighten::Bool=true)
     # oracle_resume: 같은 x̄ 에서 α-B&B (bnb = :dr) 를 다시 부르면 이전 호출이 멈춘 곳에서 이어 풂 (_nz_oracle! 의 cache)
     bnb_cache = (oracle == :alpha_bnb && bnb == :dr && oracle_resume) ? Dict{Vector{Float64},Any}() : nothing
     oracle in (:gurobi, :alpha_bnb) || error("oracle = :gurobi | :alpha_bnb")
@@ -285,7 +331,8 @@ function nz_standard_benders(nd::NZData; optimizer, max_iter=200, tol=1e-4, orac
     # 600 → 2,400 단계 증가 대신). time_limit 이 유한해야 함.
     oracle_remaining && !isfinite(time_limit) && error("oracle_remaining 은 유한한 time_limit 이 필요")
     x_core = nz_core_point(nd); n_mw = 0
-    omp, x, t0 = _nz_omp(nd; optimizer=optimizer)
+    omp, x, t0 = _nz_omp(nd; optimizer=optimizer, cut_tighten=cut_tighten)
+    verbose && (println(_nz_master_banner(cut_tighten)); flush(stdout))
     vi && nz_add_dual_vi!(omp, x, t0, nd)
     O = oracle == :gurobi ? build_nz_omega(nd; optimizer=optimizer) : nothing
     # 원고 SB-G / SB-A: Ω 를 local 해법 (Gurobi OptimalityTarget = 1, barrier 기반 local) 으로 먼저 풀고,
@@ -306,9 +353,9 @@ function nz_standard_benders(nd::NZData; optimizer, max_iter=200, tol=1e-4, orac
     wall = time(); iter = 0; status = :MaxIter
     while iter < max_iter
         iter += 1
-        optimize!(omp)
+        LB = _nz_omp_solve!(omp)                            # 2026-12-08: 상태 검사 + 증명된 하한 (objective_bound)
         x̄ = Float64.(value.(x) .> 0.5)
-        LB = objective_value(omp); w_LB = time() - wall     # 이 LB 가 정해진 시각 (hist 의 w)
+        w_LB = time() - wall     # 이 LB 가 정해진 시각 (hist 의 w)
         _rel(LB, UB) <= tol && (status = :Optimal; break)
         time() - wall > time_limit && (status = :TimeLimit; break)
         if local_first
@@ -367,7 +414,8 @@ function nz_belief_menu_benders(nd::NZData; optimizer, lp_optimizer=optimizer, c
                                 target_stop::Bool=(oracle in (:alpha_bnb, :omega_grb)), mw::Bool=true, vi::Bool=false,
                                 verbose=true, time_limit=Inf, local_first::Bool=false, local_time=60.0,
                                 oracle_resume::Bool=true, global_optimizer=optimizer,
-                                oracle_remaining::Bool=(target_stop && isfinite(time_limit)), belief_cuts::Bool=true)
+                                oracle_remaining::Bool=(target_stop && isfinite(time_limit)), belief_cuts::Bool=true,
+                                cut_tighten::Bool=true)
     # oracle_remaining (기본: 목표값 조기 종료를 쓰고 전체 시간 제한이 유한하면 켬): 전역 oracle 에 남은 시간 전체를 준다.
     #   목표값 조기 종료가 있으면 oracle 이 오래 도는 것은 "위반 값이 없어 상한을 증명해야 하는" 경우뿐이고, 그때 호출을 끊어도
     #   새 cut 이 없어 OMP 가 같은 x̄ 를 다시 내놓는다 → 600 s / 2,400 s 로 쪼개는 것은 재시작 비용만 든다
@@ -393,7 +441,8 @@ function nz_belief_menu_benders(nd::NZData; optimizer, lp_optimizer=optimizer, c
                         ", belief cut ", belief_cuts ? "켬" : "끔 (ablation)"); flush(stdout))
     x_core = nz_core_point(nd); n_mw = 0
     target_stop && oracle == :gurobi && error("target_stop 은 oracle=:alpha_bnb | :omega_grb 에서만")
-    omp, x, t0 = _nz_omp(nd; optimizer=optimizer)
+    omp, x, t0 = _nz_omp(nd; optimizer=optimizer, cut_tighten=cut_tighten)
+    verbose && (println(_nz_master_banner(cut_tighten)); flush(stdout))
     vi && nz_add_dual_vi!(omp, x, t0, nd)
     O = oracle == :gurobi ? build_nz_omega(nd; optimizer=optimizer) :
         oracle == :omega_grb ? build_nz_omega(nd; optimizer=global_optimizer) : nothing
@@ -414,9 +463,9 @@ function nz_belief_menu_benders(nd::NZData; optimizer, lp_optimizer=optimizer, c
     wall = time(); iter = 0; status = :MaxIter
     while iter < max_iter
         iter += 1
-        optimize!(omp)
+        LB = _nz_omp_solve!(omp)                            # 2026-12-08: 상태 검사 + 증명된 하한 (objective_bound)
         x̄ = Float64.(value.(x) .> 0.5)
-        LB = objective_value(omp); w_LB = time() - wall     # 이 LB 가 정해진 시각 (hist 의 w)
+        w_LB = time() - wall     # 이 LB 가 정해진 시각 (hist 의 w)
         t0v = _t0_at(omp, t0, x̄)                            # 반올림한 x̄ 에서의 t0 (위반 판정 기준)
         _rel(LB, UB) <= tol && (status = :Optimal; break)
         time() - wall > time_limit && (status = :TimeLimit; break)
