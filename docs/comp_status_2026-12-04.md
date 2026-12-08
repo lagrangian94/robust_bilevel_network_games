@@ -274,5 +274,5 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
   - 한계: 지리 9 의 x = {} Optimal 은 PC 에서 재현되지 않았다. 수정의 근거는 계수 범위를 10¹⁰ → 3·10⁷ 로 줄인 것과 상태 검사다.
 - **belief LP (커밋 1236de0).** `nz_solve!` 에서 belief LP 가 DUAL_INFEASIBLE·INFEASIBLE_OR_UNBOUNDED 이면 dual simplex 로 한 번 다시 풀고, 그래도 OPTIMAL 이 아니면 예전처럼 오류.
   - PC 재현: 지리 5 r 0.3 의 menu belief LP 를 X 8,464 점에서 사전식 warm start 로 풀면 2 점 ({3:400;11:200;13:300}, {6:300;13:300;14:300}) 이 DUAL_INFEASIBLE. 같은 점을 dual simplex·barrier 로 풀면 같은 값으로 OPTIMAL (NumericFocus 3 은 한 점만 고침). 무작위 순서·지리 1 r 0.2 에서는 0 번. 같은 사전식 훑기를 다시 돌리면 재현 안 됨 (드물고 경로 의존).
-- **수정판 PC 판 (지리 5 r 0.3, TL 3,600 s, 12 스레드 중 8):** 오류 없이 TimeLimit, 반복 4,990, UB 없음, LB −9,998,500. 서버 예전 판 (지리 5 r 0.1: 반복 5,795, UB 없음) 과 같은 양상이다. 고쳐도 Benders 는 X 를 하나씩 훑는 열거에서 벗어나지 못하므로, 입지 Benders 칸 (0/15 셋) 은 바뀌지 않을 것으로 본다.
+- **수정판 PC 판 (지리 5 r 0.3, TL 3,600 s, PC 8 스레드, 처음 15 분은 다른 시험과 겹침):** 오류 없이 TimeLimit, 반복 4,990, UB 없음, LB −9,998,500. 서버 예전 판 (지리 5 r 0.1: 반복 5,795, UB 없음) 과 같은 양상이다. 고쳐도 Benders 는 X 를 하나씩 훑는 열거에서 벗어나지 못하므로, 입지 Benders 칸 (0/15 셋) 은 바뀌지 않을 것으로 본다.
 - 스크립트: scratchpad `tune_cut_tighten.jl`, `tune_blp_sweep.jl`, `tune_blp_fixcheck.jl`, `tune_check_repo.jl`.
