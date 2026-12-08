@@ -264,3 +264,15 @@ ssh swkim@141.223.44.122 'grep -h "^== " ~/rbng_runs/radq/lane_*.out ~/rbng_runs
 
 - B3: 무작위 L4·L3 행을 서버에서 다시 돌릴지. P2 의 S = 10 Ours·Ours+G 가 L4 를 서버 TL 3,600 s 로 돌리지만, L3 와 Benders 칸은 남는다.
 - oracle 절 문단을 쓸 시점, 원고 push.
+
+### 10.5 12-08 Benders 수치 수정 (사용자 "수치문제면 튜닝해바")
+
+- **실패 자리 바로잡음.** 10.3 의 "죽은 판 둘" (지리 5 r 0.3, 지리 1 r 0.2) 은 마스터가 아니라 menu 단계 belief LP (`nz_omega.jl:447`) 다. 마스터 수치 문제는 지리 9 r 0.3 의 틀린 Optimal 하나다. 두 판 모두 menu 원소는 it 1 의 local 해 (x = {}) 하나뿐이었다.
+- **마스터 (커밋 1f04598).** `_add_cut!` 이 cut 계수를 조인다 (coefficient strengthening. x 0/1, 1ᵀx ≤ γ, t₀ ≥ L = −10⁷ 위에서 같은 제약). 마스터 상태가 OPTIMAL 이 아니면 오류. 하한 = `objective_bound` (목적 −10⁷ 근처에서 기본 MIPGap 10⁻⁴ 는 절대 ~10³ 허용). `cut_tighten = false` 로 예전 판.
+  - 지리 9 cut 2,798 개: 계수 최댓값 2.9·10¹⁰ → 3·10⁷, X 8,464 점에서 max(L, cut) 상대 차 6·10⁻¹⁰.
+  - cut 을 원래 순서로 하나씩 넣으며 마스터 2,798 번 재생 (MIPGap 0): 원래·조임 모두 열거값과 같음, 마스터 시간 1,366 s → 868 s. 기본 MIPGap 에서는 둘 다 열거값보다 최대 상대 7.5·10⁻⁵ 높음 (위의 MIPGap 몫).
+  - 한계: 지리 9 의 x = {} Optimal 은 PC 에서 재현되지 않았다. 수정의 근거는 계수 범위를 10¹⁰ → 3·10⁷ 로 줄인 것과 상태 검사다.
+- **belief LP (커밋 1236de0).** `nz_solve!` 에서 belief LP 가 DUAL_INFEASIBLE·INFEASIBLE_OR_UNBOUNDED 이면 dual simplex 로 한 번 다시 풀고, 그래도 OPTIMAL 이 아니면 예전처럼 오류.
+  - PC 재현: 지리 5 r 0.3 의 menu belief LP 를 X 8,464 점에서 사전식 warm start 로 풀면 2 점 ({3:400;11:200;13:300}, {6:300;13:300;14:300}) 이 DUAL_INFEASIBLE. 같은 점을 dual simplex·barrier 로 풀면 같은 값으로 OPTIMAL (NumericFocus 3 은 한 점만 고침). 무작위 순서·지리 1 r 0.2 에서는 0 번. 같은 사전식 훑기를 다시 돌리면 재현 안 됨 (드물고 경로 의존).
+- **수정판 PC 판 (지리 5 r 0.3, TL 3,600 s, 12 스레드 중 8):** 오류 없이 TimeLimit, 반복 4,990, UB 없음, LB −9,998,500. 서버 예전 판 (지리 5 r 0.1: 반복 5,795, UB 없음) 과 같은 양상이다. 고쳐도 Benders 는 X 를 하나씩 훑는 열거에서 벗어나지 못하므로, 입지 Benders 칸 (0/15 셋) 은 바뀌지 않을 것으로 본다.
+- 스크립트: scratchpad `tune_cut_tighten.jl`, `tune_blp_sweep.jl`, `tune_blp_fixcheck.jl`, `tune_check_repo.jl`.
