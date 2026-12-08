@@ -442,6 +442,16 @@ function nz_solve!(O::NZOmega, nd::NZData, x̄; time_limit=nothing, gap=1e-5)
     O.belief_lp || set_optimizer_attribute(O.model, "MIPGap", gap)
     optimize!(O.model)
     st = termination_status(O.model)
+    # 2026-12-08: belief LP 가 유계인 점에서 warm start simplex 가 비유계로 잘못 보고하는 일이 있다.
+    #   서버 Benders 입지 지리 5 r 0.3·지리 1 r 0.2 가 menu 단계에서 이것으로 죽었다. PC 재현 (지리 5 r 0.3, menu belief 하나를
+    #   X 8,464 점에서 사전식 warm start 로 풂): DUAL_INFEASIBLE 2 번, 같은 점을 dual simplex·barrier 로 풀면 둘 다 같은 값으로 OPTIMAL.
+    #   → 비유계 보고는 dual simplex (Method 1) 로 한 번 다시 풀어 확인하고, 그래도 OPTIMAL 이 아니면 아래에서 오류.
+    if O.belief_lp && st in (MOI.DUAL_INFEASIBLE, MOI.INFEASIBLE_OR_UNBOUNDED)
+        set_optimizer_attribute(O.model, "Method", 1); optimize!(O.model)
+        st2 = termination_status(O.model); set_optimizer_attribute(O.model, "Method", -1)
+        println("    [belief LP 재풀이] $st → dual simplex $st2"); flush(stdout)
+        st = st2
+    end
     # LOCALLY_SOLVED: local 모드 (OptimalityTarget = 1) 의 정상 종료. 값은 실행가능해의 값일 뿐 상한이 아니므로 bound = NaN
     ok = st == MOI.OPTIMAL || st == MOI.LOCALLY_SOLVED || (st == MOI.TIME_LIMIT && has_values(O.model))
     ok || error("nz Ω: $st")
