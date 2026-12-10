@@ -301,3 +301,16 @@ L4 시드 1~10, Coupled-DR r 0.2, TL 3,600 s, 바깥 B&P 고정. 시간 단위 s
 - **값 검산.** 열 판 모두 Ours 와 Ours+G 의 [LB, UB] 가 겹친다. Ours+K 의 구간은 모두 Ours 의 구간을 품는다.
 - **원고 연결 (10.1 의 P2 역할).** Ours+G 대 Ours+K (8/10 대 0/10) 는 정식화의 가치를 보이고, Ours 대 Ours+G (SGM 36 대 495) 는 spatial B&B 의 가치를 보인다. 범위는 ε̂ > 0 이다.
 - 이어서 S = 20 이 15:55 에 시작했다 (Ours·Ours+G 만, 남은 40 판).
+
+### 10.7 12-10 zero-sum 에도 Ours+K (사용자 "P2 에서 제로섬도 해야 되는 거 아닐까", "PC 점검부터", "MibS 뒤에 넣기")
+
+- **필요한 것.** zero-sum 의 Ours 대 Ours+G 는 주 표 (9 절, 세 반지름 150 판) 에 이미 있다. 빠진 것은 Ours+K 뿐이다.
+- **주의 (spatial B&B 의 가치).** zero-sum 주 표에서는 Ours+G 가 더 빠르다 (SGM 29~30 대 Ours 49~68). 그래서 "Ours 대 Ours+G = spatial B&B 의 가치" 는 입지에 한정해 쓴다.
+- **PC 점검 (grid5x5 시드 42, r 0.2, γ 2, S 10, 상자, TL 1,200 s, 16 스레드).** 오류 없이 Optimal 648 s, [33.1061, 33.2724].
+  - 서버 Ours 30 s·Ours+G 20 s 의 [32.9515, 33.1171] 과 겹친다.
+  - KKT oracle 은 두 번 모두 300 s 상한에 incumbent 없이 멈췄다. 그러나 상계 33.27 이 참값의 0.5% 안이라 B&P 가 있던 belief 블록으로 분기해 끝냈다.
+  - 입지 (10.6) 에서는 이 상계가 참값과 165~229% 떨어져 한 판도 못 풀었다. 즉 zero-sum 에서 KKT 의 약점은 "못 푼다" 가 아니라 "20~30 배 느리고 incumbent 를 못 찾는다" 로 나타날 수 있다. 원고 서술은 서버 판을 보고 정한다.
+  - 한계: 한 판, PC 시간. Ours+K 시간은 oracle 한 번의 상한 (300 s) 에 거의 묶인다.
+- **서버 큐.** `srv_zs_kkt_queue.sh` (`~/rbng_runs/zs_kkt`). 다섯 망 × 시드 42·1, r 0.2, γ 2, S 10, TL 3,600 s, Ours+K 만 10 판, -t 16,1, 최대 10 시간.
+  - 코드는 wt_p2 (a41ca25) 다. 주 표의 wt_zs (b35f87c) 와 풀이기 차이는 ccgbp.jl 의 ORACLE = kkt 와 기본값이 예전 그대로인 INST·MODEL 스위치, 그리고 gen_zs.py 치환 문자열뿐이다.
+  - 대기 실행 334829: MibS 대기 실행 (2677090) 이 끝나고 julia·MibS 가 모두 멈추면 시작한다.
