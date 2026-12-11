@@ -386,3 +386,36 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   - 12-05 에 서버에서 실행 시험을 하지 않아 놓쳤다.
 - 같은 큐의 Ours (단일 스레드) 판은 정상이다 (grid5x5·polska·abilene Optimal).
 - 고치는 방법은 사용자 결정 대기다. 공식 Ubuntu 저장소의 패키지를 sudo 없이 받아 풀고 LD_LIBRARY_PATH 로 잡은 뒤, MibS 판만 다시 돌리는 방안이다.
+- 같은 큐의 Ours (단일 스레드, Belief-DR δ 0.1) 다섯 판은 모두 Optimal 이다. grid5x5 45 s, polska 155 s, abilene 77 s, nobel_us 310 s, sioux_falls 102 s.
+
+### 10.11 12-11 zero-sum Ours+K 결과 (서버, 14:18~21:52)
+
+설정은 10.7 과 같다 (r 0.2, γ 2, S 10, 상자, TL 3,600 s). Ours·Ours+G 는 9 절 주 표 (zs_rad) 의 같은 판이다. 시간 단위 s, TL 칸은 끝난 간격.
+
+| 망 | 시드 | Ours | Ours+G | Ours+K |
+|---|---|---|---|---|
+| grid5x5 | 42 | 30 | 20 | 1,828 |
+| grid5x5 | 1 | 30 | 18 | 40 |
+| polska | 42 | 30 | 25 | TL 13.98% |
+| polska | 1 | 27 | 21 | TL 11.35% |
+| abilene | 42 | TL 3.73% | 125 | 충돌 (아래) |
+| abilene | 1 | 25 | 19 | 18 |
+| nobel_us | 42 | 26 | 29 | TL 23.32% |
+| nobel_us | 1 | 44 | 24 | TL 27.27% |
+| sioux_falls | 42 | 103 | 32 | TL 10.10% |
+| sioux_falls | 1 | TL 0.67% | 41 | TL 4.72% |
+| 풀림 | | 8/10 | 10/10 | 3/10 |
+| SGM (shift 10, 미해결 3,600) | | 99 | 30 | 1,341 |
+
+- **Ours+K.** KKT oracle 을 부른 50 번 가운데 최적을 증명한 것은 한 번도 없다. 46 번은 시간 상한 (900 s), 4 번은 목적값 한계 (OBJECTIVE_LIMIT) 에서 멈췄다.
+  - 푼 세 판 가운데 둘 (abilene·grid5x5 시드 1) 은 oracle 이 belief 를 거의 더하지 않아도 되는 판이다 (1 단계 14·37 s).
+  - 10.7 의 PC 점검 (grid5x5 시드 42) 은 서버에서 1,828 s 로 풀렸지만, 대표적인 경우가 아니었다. zero-sum 에서도 KKT 의 약점은 입지처럼 "대부분 못 푼다" 로 나타난다.
+- **abilene 시드 42 충돌.** 3,600 s 상한에 닿아 KKT oracle 이 TIME_LIMIT 으로 멈춘 직후, GC 가 Gurobi 모형을 해제하던 중에 glibc 가 힙 손상 (`corrupted size vs. prev_size`) 을 잡아 중단했다 (EXIT 134). 그래서 RESULT 줄이 없다.
+  - 마지막 로그는 LB 13.13·UB 17.68 (간격 약 35%) 이고, Ours+G 의 [13.17, 13.24] 와 겹친다.
+  - 표에서는 미해결 (3,600 s) 로 셌다.
+  - 이런 충돌은 P2·zero-sum 서버 로그 전체에서 이 한 판뿐이다. 원인은 조사하지 않았다. 재실행은 사용자 결정 대기다.
+- **값 검산.** 충돌한 판을 빼고 아홉 판 모두 Ours+K 의 [LB, UB] 가 Ours 와 겹친다.
+  - TL 인 nobel_us 시드 1 은 incumbent x 가 다르다 ({6;27} 대 {7;9}). 구간은 Ours 를 품는다.
+- **원고 연결.**
+  - 정식화의 가치 (Ours+G 대 Ours+K) 는 두 게임 모두에서 보인다. 입지 S 10 은 8/10 대 0/10, zero-sum 은 10/10 대 3/10 이다.
+  - spatial B&B 의 가치 (Ours 대 Ours+G) 는 입지에서만 보인다 (10.7 주의 그대로).
