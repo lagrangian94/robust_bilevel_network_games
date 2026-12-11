@@ -386,7 +386,7 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   - 12-05 에 서버에서 실행 시험을 하지 않아 놓쳤다.
 - 같은 큐의 Ours (단일 스레드) 판은 정상이다 (grid5x5·polska·abilene Optimal).
 - 고치는 방법은 사용자 결정 대기다. 공식 Ubuntu 저장소의 패키지를 sudo 없이 받아 풀고 LD_LIBRARY_PATH 로 잡은 뒤, MibS 판만 다시 돌리는 방안이다.
-- 같은 큐의 Ours (단일 스레드, Belief-DR δ 0.1) 다섯 판은 모두 Optimal 이다. grid5x5 45 s, polska 155 s, abilene 77 s, nobel_us 310 s, sioux_falls 102 s.
+- 같은 큐의 Ours (단일 스레드, Belief-DR: ε̂ 0, δ Inf) 다섯 판은 모두 Optimal 이다. grid5x5 45 s, polska 155 s, abilene 77 s, nobel_us 310 s, sioux_falls 102 s.
 
 ### 10.11 12-11 zero-sum Ours+K 결과 (서버, 14:18~21:52)
 
