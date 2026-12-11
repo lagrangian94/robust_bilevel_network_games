@@ -386,6 +386,11 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   - 12-05 에 서버에서 실행 시험을 하지 않아 놓쳤다.
 - 같은 큐의 Ours (단일 스레드) 판은 정상이다 (grid5x5·polska·abilene Optimal).
 - 고치는 방법은 사용자 결정 대기다. 공식 Ubuntu 저장소의 패키지를 sudo 없이 받아 풀고 LD_LIBRARY_PATH 로 잡은 뒤, MibS 판만 다시 돌리는 방안이다.
+- **12-12 결정 (사용자 "접고 어빌린 재실행만"): MibS 서버 판은 접는다.**
+  - 하위 MILP 를 SYMPHONY 로 풀어 정식화 차이와 풀이기 차이가 섞인다. 같은 MILP 를 Gurobi 는 0.1 s, SYMPHONY 는 735 s 에 푼다.
+  - MibS 가 받는 문제는 가장 쉬운 Belief-DR (ε̂ = 0) 뿐이다.
+  - 같은 엔진 (Gurobi) 의 비교인 Ours+K (10.6·10.11) 와 BD-KKT (10 월) 가 이미 "KKT 정식화가 병목" 을 받친다.
+  - 원고에는 PC 결과 (S = 2 판도 900 s 안에 실행 가능해 없음) 를 각주 한 줄 정도로만 쓴다.
 - 같은 큐의 Ours (단일 스레드, Belief-DR: ε̂ 0, δ Inf) 다섯 판은 모두 Optimal 이다. grid5x5 45 s, polska 155 s, abilene 77 s, nobel_us 310 s, sioux_falls 102 s.
 
 ### 10.11 12-11 zero-sum Ours+K 결과 (서버, 14:18~21:52)
@@ -413,7 +418,10 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
 - **abilene 시드 42 충돌.** 3,600 s 상한에 닿아 KKT oracle 이 TIME_LIMIT 으로 멈춘 직후, GC 가 Gurobi 모형을 해제하던 중에 glibc 가 힙 손상 (`corrupted size vs. prev_size`) 을 잡아 중단했다 (EXIT 134). 그래서 RESULT 줄이 없다.
   - 마지막 로그는 LB 13.13·UB 17.68 (간격 약 35%) 이고, Ours+G 의 [13.17, 13.24] 와 겹친다.
   - 표에서는 미해결 (3,600 s) 로 셌다.
-  - 이런 충돌은 P2·zero-sum 서버 로그 전체에서 이 한 판뿐이다. 원인은 조사하지 않았다. 재실행은 사용자 결정 대기다.
+  - 이런 충돌은 P2·zero-sum 서버 로그 전체에서 이 한 판뿐이다. 원인은 조사하지 않았다.
+  - 12-12 01:46 에 같은 스크립트 (`srv_zs_kkt_queue.sh`, wt_p2 a41ca25 수정 0) 로 재실행했다 (사용자 승인). RESULT 가 있는 아홉 판은 건너뛴다.
+    - 충돌 로그는 `zs_abilene_s42_g2_S10_r0.2_kkt_crash1.log` 로 옮겼다.
+    - 진행 출력은 `~/rbng_runs/zs_kkt/zs_kkt_rerun.out` 에 쌓인다.
 - **값 검산.** 충돌한 판을 빼고 아홉 판 모두 Ours+K 의 [LB, UB] 가 Ours 와 겹친다.
   - TL 인 nobel_us 시드 1 은 incumbent x 가 다르다 ({6;27} 대 {7;9}). 구간은 Ours 를 품는다.
 - **원고 연결.**
