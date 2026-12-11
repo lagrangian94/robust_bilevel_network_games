@@ -1,0 +1,135 @@
+대기 시작 12-12_01:49
+대기 끝 12-12_02:47
+사다리 시작 12-12_02:47 코드 [wt_ladder 45d17da 수정 0] julia julia version 1.13.1
+인스턴스 지문 20 줄 모두 이 컴퓨터와 같음
+== L4_s1_abb EXIT 0 12-12_02:48 걸린 시간 32 s 부하 최대 6.4 평균 6.4 (1 번)
+RESULT ccgbp g=4 status=Optimal x={5:300} LB=-752.2622 UB=-748.5196 gap=0.500% beliefs=1 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=23.1 (1 단계 22s) oracle=abb
+== L4_s1_bd EXIT 0 12-12_02:48 걸린 시간 29 s 부하 최대 5.4 평균 5.4 (1 번)
+RESULT loc_tkp g=4 seed=1 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={5:300} LB=-750.000006 UB=-746.973090 gap=4.05e-03 iters=32 global=1 local=3 menu=3 time=22.1 oracle=alpha_bnb belief=1
+== L4_s1_grb EXIT 0 12-12_02:53 걸린 시간 290 s 부하 최대 10.2 평균 7.9 (5 번)
+RESULT ccgbp g=4 status=Optimal x={5:300} LB=-750.9997 UB=-747.2634 gap=0.500% beliefs=4 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=281.9 (1 단계 281s) oracle=grb[]
+== L3_s1_abb EXIT 0 12-12_02:54 걸린 시간 61 s 부하 최대 12.2 평균 9.4 (2 번)
+RESULT ccgbp g=3 status=Optimal x={3:200;4:300} LB=-1023.9545 UB=-1018.8602 gap=0.500% beliefs=22 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 2 (no-good 2, restricted 0, μ 올림 0) time=52.5 (1 단계 47s) oracle=abb
+== L3_s1_bd EXIT 0 12-12_02:55 걸린 시간 41 s 부하 최대 6.1 평균 6.1 (1 번)
+RESULT loc_tkp g=3 seed=1 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:200;5:300} LB=-1022.000000 UB=-1018.099207 gap=3.83e-03 iters=125 global=3 local=2 menu=4 time=34.0 oracle=alpha_bnb belief=1
+== L3_s1_grb EXIT 0 12-12_02:55 걸린 시간 29 s 부하 최대 5.4 평균 5.4 (1 번)
+RESULT ccgbp g=3 status=Optimal x={3:200;5:300} LB=-1025.7682 UB=-1020.6649 gap=0.500% beliefs=3 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=21.0 (1 단계 20s) oracle=grb[]
+시드 1 끝 12-12_02:55
+== L4_s2_abb EXIT 0 12-12_02:56 걸린 시간 35 s 부하 최대 4.8 평균 4.8 (1 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:200} LB=-812.8459 UB=-808.8019 gap=0.500% beliefs=1 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=26.5 (1 단계 25s) oracle=abb
+== L4_s2_bd EXIT 0 12-12_02:56 걸린 시간 32 s 부하 최대 4.0 평균 4.0 (1 번)
+RESULT loc_tkp g=4 seed=2 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:300;5:200} LB=-811.500000 UB=-808.319818 gap=3.93e-03 iters=33 global=1 local=4 menu=4 time=25.6 oracle=alpha_bnb belief=1
+== L4_s2_grb EXIT 0 12-12_02:59 걸린 시간 179 s 부하 최대 11.9 평균 7.8 (3 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:200} LB=-812.5053 UB=-808.4630 gap=0.500% beliefs=1 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=169.9 (1 단계 169s) oracle=grb[]
+== L3_s2_abb EXIT 0 12-12_03:00 걸린 시간 36 s 부하 최대 13.6 평균 13.6 (1 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:200} LB=-1564.4472 UB=-1556.6639 gap=0.500% beliefs=1 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=28.0 (1 단계 27s) oracle=abb
+== L3_s2_bd EXIT 0 12-12_03:00 걸린 시간 44 s 부하 최대 9.3 평균 9.3 (1 번)
+RESULT loc_tkp g=3 seed=2 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;4:300;5:200} LB=-1561.500000 UB=-1555.198478 gap=4.05e-03 iters=127 global=2 local=7 menu=8 time=37.2 oracle=alpha_bnb belief=1
+== L3_s2_grb EXIT 0 12-12_03:11 걸린 시간 608 s 부하 최대 14.7 평균 12.5 (11 번)
+RESULT ccgbp g=3 status=TimeLimit x={3:300;4:300;5:200} LB=-1561.5000 UB=-1546.5735 gap=0.965% beliefs=1 노드 1 (가지침 0, 정확 1, 정수 1, 남은 0, 주차 1, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=600.0 (1 단계 310s) oracle=grb[]
+시드 2 끝 12-12_03:11
+== L4_s3_abb EXIT 0 12-12_03:11 걸린 시간 35 s 부하 최대 14.8 평균 14.8 (1 번)
+RESULT ccgbp g=4 status=Optimal x={5:300} LB=-648.3536 UB=-645.1279 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=26.9 (1 단계 26s) oracle=abb
+== L4_s3_bd EXIT 0 12-12_03:12 걸린 시간 33 s 부하 최대 8.7 평균 8.7 (1 번)
+RESULT loc_tkp g=4 seed=3 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={5:300} LB=-647.000002 UB=-644.566851 gap=3.77e-03 iters=35 global=2 local=4 menu=5 time=25.6 oracle=alpha_bnb belief=1
+== L4_s3_grb EXIT 0 12-12_03:17 걸린 시간 302 s 부하 최대 15.4 평균 11.4 (6 번)
+RESULT ccgbp g=4 status=Optimal x={5:300} LB=-647.8789 UB=-644.6556 gap=0.500% beliefs=4 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=294.0 (1 단계 292s) oracle=grb[]
+== L3_s3_abb EXIT 0 12-12_03:19 걸린 시간 142 s 부하 최대 15.1 평균 8.8 (3 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;5:300} LB=-1278.5512 UB=-1272.1903 gap=0.500% beliefs=85 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=133.0 (1 단계 131s) oracle=abb
+== L3_s3_bd EXIT 0 12-12_03:20 걸린 시간 53 s 부하 최대 5.1 평균 5.1 (1 번)
+RESULT loc_tkp g=3 seed=3 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;5:300} LB=-1274.500000 UB=-1272.190291 gap=1.82e-03 iters=120 global=2 local=3 menu=4 time=46.2 oracle=alpha_bnb belief=1
+== L3_s3_grb EXIT 0 12-12_03:22 걸린 시간 115 s 부하 최대 5.7 평균 4.3 (2 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;5:300} LB=-1277.7137 UB=-1271.3569 gap=0.500% beliefs=5 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=106.8 (1 단계 105s) oracle=grb[]
+시드 3 끝 12-12_03:22
+== L4_s4_abb EXIT 0 12-12_03:23 걸린 시간 41 s 부하 최대 8.4 평균 8.4 (1 번)
+RESULT ccgbp g=4 status=Optimal x={4:200;5:400} LB=-1442.3112 UB=-1435.1355 gap=0.500% beliefs=4 노드 3 (가지침 2, 정확 2, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=33.1 (1 단계 32s) oracle=abb
+== L4_s4_bd EXIT 0 12-12_03:23 걸린 시간 43 s 부하 최대 5.8 평균 5.8 (1 번)
+RESULT loc_tkp g=4 seed=4 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:200;5:400} LB=-1440.031807 UB=-1439.509167 gap=3.63e-04 iters=36 global=4 local=5 menu=9 time=35.8 oracle=alpha_bnb belief=1
+== L4_s4_grb EXIT 0 12-12_03:25 걸린 시간 74 s 부하 최대 9.1 평균 7.0 (2 번)
+RESULT ccgbp g=4 status=Optimal x={4:200;5:400} LB=-1443.0879 UB=-1435.9084 gap=0.500% beliefs=5 노드 3 (가지침 2, 정확 2, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=65.7 (1 단계 64s) oracle=grb[]
+== L3_s4_abb EXIT 0 12-12_03:25 걸린 시간 38 s 부하 최대 8.8 평균 8.8 (1 번)
+RESULT ccgbp g=3 status=Optimal x={3:200;4:200;5:400} LB=-1930.5812 UB=-1920.9763 gap=0.500% beliefs=3 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=29.5 (1 단계 27s) oracle=abb
+== L3_s4_bd EXIT 0 12-12_03:26 걸린 시간 49 s 부하 최대 5.0 평균 5.0 (1 번)
+RESULT loc_tkp g=3 seed=4 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:200;4:200;5:400} LB=-1924.257029 UB=-1920.976300 gap=1.71e-03 iters=128 global=3 local=9 menu=12 time=42.4 oracle=alpha_bnb belief=1
+== L3_s4_grb EXIT 0 12-12_03:27 걸린 시간 76 s 부하 최대 6.9 평균 4.9 (2 번)
+RESULT ccgbp g=3 status=Optimal x={3:200;4:200;5:400} LB=-1926.3059 UB=-1916.7223 gap=0.500% beliefs=4 노드 5 (가지침 3, 정확 3, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=67.4 (1 단계 65s) oracle=grb[]
+시드 4 끝 12-12_03:27
+== L4_s5_abb EXIT 0 12-12_03:28 걸린 시간 45 s 부하 최대 5.9 평균 5.9 (1 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:300} LB=-1435.8254 UB=-1428.6820 gap=0.500% beliefs=4 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=36.5 (1 단계 35s) oracle=abb
+== L4_s5_bd EXIT 0 12-12_03:29 걸린 시간 47 s 부하 최대 6.3 평균 6.3 (1 번)
+RESULT loc_tkp g=4 seed=5 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:300;5:300} LB=-1434.000000 UB=-1427.172644 gap=4.78e-03 iters=35 global=2 local=5 menu=6 time=40.1 oracle=alpha_bnb belief=1
+== L4_s5_grb EXIT 0 12-12_03:32 걸린 시간 208 s 부하 최대 13.8 평균 10.2 (4 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:300} LB=-1435.8106 UB=-1428.6673 gap=0.500% beliefs=4 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=199.7 (1 단계 198s) oracle=grb[]
+== L3_s5_abb EXIT 0 12-12_03:36 걸린 시간 213 s 부하 최대 12.4 평균 8.3 (4 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:300} LB=-2085.8830 UB=-2075.5055 gap=0.500% beliefs=99 노드 3 (가지침 2, 정확 2, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=204.1 (1 단계 181s) oracle=abb
+== L3_s5_bd EXIT 0 12-12_03:37 걸린 시간 65 s 부하 최대 6.7 평균 6.2 (2 번)
+RESULT loc_tkp g=3 seed=5 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;4:300;5:300} LB=-2085.877264 UB=-2080.056503 gap=2.80e-03 iters=126 global=2 local=7 menu=9 time=58.6 oracle=alpha_bnb belief=1
+== L3_s5_grb EXIT 0 12-12_03:39 걸린 시간 103 s 부하 최대 9.1 평균 7.2 (2 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:300} LB=-2085.6042 UB=-2075.2280 gap=0.500% beliefs=4 노드 3 (가지침 2, 정확 2, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=94.2 (1 단계 92s) oracle=grb[]
+시드 5 끝 12-12_03:39
+== L4_s6_abb EXIT 0 12-12_03:39 걸린 시간 32 s 부하 최대 11.1 평균 11.1 (1 번)
+RESULT ccgbp g=4 status=Optimal x={5:400} LB=-790.6660 UB=-786.7323 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=24.1 (1 단계 23s) oracle=abb
+== L4_s6_bd EXIT 0 12-12_03:40 걸린 시간 30 s 부하 최대 8.0 평균 8.0 (1 번)
+RESULT loc_tkp g=4 seed=6 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={5:400} LB=-789.575640 UB=-786.463360 gap=3.96e-03 iters=32 global=1 local=3 menu=3 time=23.1 oracle=alpha_bnb belief=1
+== L4_s6_grb EXIT 0 12-12_03:50 걸린 시간 609 s 부하 최대 14.2 평균 12.3 (11 번)
+RESULT ccgbp g=4 status=TimeLimit x={5:400} LB=-789.5756 UB=-779.0739 gap=1.348% beliefs=2 노드 1 (가지침 0, 정확 1, 정수 1, 남은 0, 주차 1, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=600.0 (1 단계 310s) oracle=grb[]
+== L3_s6_abb EXIT 0 12-12_03:51 걸린 시간 47 s 부하 최대 13.1 평균 13.1 (1 번)
+RESULT ccgbp g=3 status=Optimal x={4:300;5:300} LB=-1438.0948 UB=-1430.9401 gap=0.500% beliefs=16 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=39.0 (1 단계 35s) oracle=abb
+== L3_s6_bd EXIT 0 12-12_03:51 걸린 시간 35 s 부하 최대 6.6 평균 6.6 (1 번)
+RESULT loc_tkp g=3 seed=6 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:300;5:300} LB=-1434.392340 UB=-1430.940094 gap=2.41e-03 iters=120 global=1 local=4 menu=5 time=28.3 oracle=alpha_bnb belief=1
+== L3_s6_grb EXIT 0 12-12_03:52 걸린 시간 28 s 부하 최대 4.3 평균 4.3 (1 번)
+RESULT ccgbp g=3 status=Optimal x={4:300;5:300} LB=-1434.8967 UB=-1427.7579 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=19.7 (1 단계 19s) oracle=grb[]
+시드 6 끝 12-12_03:52
+== L4_s7_abb EXIT 0 12-12_03:52 걸린 시간 38 s 부하 최대 4.1 평균 4.1 (1 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:300} LB=-1502.0279 UB=-1494.5551 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=29.5 (1 단계 28s) oracle=abb
+== L4_s7_bd EXIT 0 12-12_03:53 걸린 시간 31 s 부하 최대 3.0 평균 3.0 (1 번)
+RESULT loc_tkp g=4 seed=7 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:300;5:300} LB=-1500.000059 UB=-1494.107452 gap=3.94e-03 iters=30 global=1 local=3 menu=3 time=24.6 oracle=alpha_bnb belief=1
+== L4_s7_grb EXIT 0 12-12_03:57 걸린 시간 277 s 부하 최대 13.4 평균 8.9 (5 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:300} LB=-1501.8654 UB=-1494.3934 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=268.6 (1 단계 267s) oracle=grb[]
+== L3_s7_abb EXIT 0 12-12_04:00 걸린 시간 139 s 부하 최대 13.0 평균 10.8 (3 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:300} LB=-2243.7162 UB=-2232.5534 gap=0.500% beliefs=7 노드 7 (가지침 4, 정확 4, 정수 4, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=130.1 (1 단계 128s) oracle=abb
+== L3_s7_bd EXIT 0 12-12_04:03 걸린 시간 187 s 부하 최대 11.8 평균 10.0 (4 번)
+RESULT loc_tkp g=3 seed=7 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;4:300;5:300} LB=-2241.352380 UB=-2234.694904 gap=2.98e-03 iters=125 global=4 local=6 menu=10 time=180.1 oracle=alpha_bnb belief=1
+== L3_s7_grb EXIT 0 12-12_04:13 걸린 시간 608 s 부하 최대 15.3 평균 13.5 (11 번)
+RESULT ccgbp g=3 status=TimeLimit x={3:300;4:300;5:300} LB=-2237.0002 UB=-2218.1776 gap=0.849% beliefs=6 노드 7 (가지침 2, 정확 4, 정수 4, 남은 0, 주차 2, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=600.0 (1 단계 319s) oracle=grb[]
+시드 7 끝 12-12_04:13
+== L4_s8_abb EXIT 0 12-12_04:14 걸린 시간 51 s 부하 최대 15.3 평균 15.3 (1 번)
+RESULT ccgbp g=4 status=Optimal x={4:200;5:200} LB=-650.1365 UB=-646.9020 gap=0.500% beliefs=17 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=42.2 (1 단계 39s) oracle=abb
+== L4_s8_bd EXIT 0 12-12_04:14 걸린 시간 34 s 부하 최대 8.2 평균 8.2 (1 번)
+RESULT loc_tkp g=4 seed=8 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:200;5:200} LB=-649.000000 UB=-646.358342 gap=4.09e-03 iters=40 global=2 local=5 menu=6 time=27.6 oracle=alpha_bnb belief=1
+== L4_s8_grb EXIT 0 12-12_04:25 걸린 시간 609 s 부하 최대 15.2 평균 12.8 (11 번)
+RESULT ccgbp g=4 status=TimeLimit x={4:200;5:200} LB=-649.0000 UB=-644.8255 gap=0.647% beliefs=3 노드 1 (가지침 0, 정확 1, 정수 1, 남은 0, 주차 1, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=600.0 (1 단계 316s) oracle=grb[]
+== L3_s8_abb EXIT 0 12-12_04:26 걸린 시간 84 s 부하 최대 14.2 평균 12.2 (2 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:200;5:200} LB=-1400.8391 UB=-1393.8698 gap=0.500% beliefs=24 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=75.5 (1 단계 74s) oracle=abb
+== L3_s8_bd EXIT 0 12-12_04:27 걸린 시간 61 s 부하 최대 8.3 평균 7.2 (2 번)
+RESULT loc_tkp g=3 seed=8 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;4:200;5:200} LB=-1399.000000 UB=-1392.177770 gap=4.90e-03 iters=133 global=2 local=8 menu=9 time=54.5 oracle=alpha_bnb belief=1
+== L3_s8_grb EXIT 0 12-12_04:37 걸린 시간 609 s 부하 최대 15.2 평균 12.8 (11 번)
+RESULT ccgbp g=3 status=TimeLimit x={3:300;4:200;5:200} LB=-1399.0000 UB=-1380.8909 gap=1.311% beliefs=4 노드 1 (가지침 0, 정확 1, 정수 1, 남은 0, 주차 1, 막힘 0) 안전장치 1 (no-good 1, restricted 0, μ 올림 0) time=600.0 (1 단계 321s) oracle=grb[]
+시드 8 끝 12-12_04:37
+== L4_s9_abb EXIT 0 12-12_04:38 걸린 시간 32 s 부하 최대 14.2 평균 14.2 (1 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:300} LB=-1501.9001 UB=-1494.4279 gap=0.500% beliefs=1 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=24.3 (1 단계 23s) oracle=abb
+== L4_s9_bd EXIT 0 12-12_04:38 걸린 시간 30 s 부하 최대 8.4 평균 8.4 (1 번)
+RESULT loc_tkp g=4 seed=9 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:300;5:300} LB=-1500.029055 UB=-1494.427936 gap=3.75e-03 iters=26 global=1 local=2 menu=2 time=22.5 oracle=alpha_bnb belief=1
+== L4_s9_grb EXIT 0 12-12_04:39 걸린 시간 65 s 부하 최대 8.0 평균 7.2 (2 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:300} LB=-1503.3565 UB=-1495.8771 gap=0.500% beliefs=1 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=57.5 (1 단계 56s) oracle=grb[]
+== L3_s9_abb EXIT 0 12-12_04:40 걸린 시간 34 s 부하 최대 7.4 평균 7.4 (1 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:300} LB=-2256.9958 UB=-2245.7669 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=25.0 (1 단계 23s) oracle=abb
+== L3_s9_bd EXIT 0 12-12_04:40 걸린 시간 35 s 부하 최대 4.8 평균 4.8 (1 번)
+RESULT loc_tkp g=3 seed=9 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;4:300;5:300} LB=-2250.000019 UB=-2245.059521 gap=2.20e-03 iters=104 global=1 local=2 menu=2 time=28.2 oracle=alpha_bnb belief=1
+== L3_s9_grb EXIT 0 12-12_04:51 걸린 시간 608 s 부하 최대 13.3 평균 9.3 (11 번)
+RESULT ccgbp g=3 status=TimeLimit x={3:300;4:300;5:300} LB=-2250.0000 UB=-2227.6629 gap=1.003% beliefs=2 노드 1 (가지침 0, 정확 1, 정수 1, 남은 0, 주차 1, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=600.0 (1 단계 311s) oracle=grb[]
+시드 9 끝 12-12_04:51
+== L4_s10_abb EXIT 0 12-12_04:53 걸린 시간 136 s 부하 최대 13.5 평균 11.7 (3 번)
+RESULT ccgbp g=4 status=Optimal x={4:300;5:200} LB=-1201.4894 UB=-1195.5118 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=127.4 (1 단계 126s) oracle=abb
+== L4_s10_bd EXIT 0 12-12_04:54 걸린 시간 99 s 부하 최대 10.6 평균 9.6 (2 번)
+RESULT loc_tkp g=4 seed=10 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={4:300;5:200} LB=-1200.000073 UB=-1194.114896 gap=4.93e-03 iters=30 global=1 local=4 menu=4 time=92.0 oracle=alpha_bnb belief=1
+== L4_s10_grb EXIT 0 12-12_05:05 걸린 시간 608 s 부하 최대 14.3 평균 12.1 (11 번)
+RESULT ccgbp g=4 status=TimeLimit x={4:300;5:200} LB=-1200.0000 UB=-1172.3080 gap=2.362% beliefs=2 노드 1 (가지침 0, 정확 1, 정수 1, 남은 0, 주차 1, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=600.0 (1 단계 310s) oracle=grb[]
+== L3_s10_abb EXIT 0 12-12_05:05 걸린 시간 47 s 부하 최대 14.5 평균 14.5 (1 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:200} LB=-1839.1140 UB=-1829.9641 gap=0.500% beliefs=5 노드 1 (가지침 1, 정확 1, 정수 0, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=38.7 (1 단계 37s) oracle=abb
+== L3_s10_bd EXIT 0 12-12_05:06 걸린 시간 51 s 부하 최대 8.9 평균 8.9 (1 번)
+RESULT loc_tkp g=3 seed=10 S=10 model=coupled r=0.20 delta=0.0667 beta=0.40 status=Optimal x={3:300;4:300;5:200} LB=-1836.000000 UB=-1829.524638 gap=3.54e-03 iters=124 global=3 local=6 menu=8 time=43.3 oracle=alpha_bnb belief=1
+== L3_s10_grb EXIT 0 12-12_05:07 걸린 시간 63 s 부하 최대 7.9 평균 6.7 (2 번)
+RESULT ccgbp g=3 status=Optimal x={3:300;4:300;5:200} LB=-1838.7764 UB=-1829.6282 gap=0.500% beliefs=6 노드 3 (가지침 2, 정확 2, 정수 2, 남은 0, 주차 0, 막힘 0) 안전장치 2 (no-good 2, restricted 0, μ 올림 0) time=54.6 (1 단계 53s) oracle=grb[]
+시드 10 끝 12-12_05:07
+LADDER DONE 12-12_05:07

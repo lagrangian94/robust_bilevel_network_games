@@ -1,0 +1,20 @@
+  [설정] η 1.0e-04, μ 1.0e+04 (상한 1.0e+04), oracle λᵁ 1.0e+04, μη = 1, 시드 6
+  [설정] oracle 풀이기 grb (Ω 를 Gurobi NonConvex 로 직접), GRB_CFG []
+--- ccgbp 2026-11-29 수정: 루트 정확 CG end (start 면 1 단계 끝, 상한 1200s), 가격 MILP 블록 약쌍대 켬, 2 단계 열 생성 마감 검사
+--- ccgbp (기본 판 = v17) | tabu 가격 켬: 시작 3·걸음 5·이웃 10·tabu 길이 5·열 상한 10) | ccgbp v16 (v15 + 1 단계 총량 몫 0.30·TL = 180s) | ccgbp v15 (v14 + oracle 패치 없음 인자 (dd = true,), 1 단계 결론 없으면 누적 900s 까지 이어 풂) | ccgbp v14 (v13 + 1 단계 oracle 상한 300s (새 점도), LB 가 생기면 마감까지 oracle·나무; v13 = v12 + oracle α 재사용; 예산 분할: oracle θ 0.75, 나무 몫 0.20, 루트 정확 CG end; HUCAP=true, resp=true; 평가기 κ 단계 (0.0, 1.0e-11, 1.0e-9, 1.0e-7)) | SB_K 3 PH1 true ORCL_TL 900 PSTOP true
+ inst L g=3 model coupled r=0.20 (ε̂ 0.20, δ 0.0667) S=10, 스레드 16, tol 5.0e-03, μ 1e+04, η 0.0001, NS 10, SEED_ALL false, NTOP 5, CGTOL 1.0e-03
+  [시작] t 하한 -8000.01 (낙관값 LP 0.4s)
+  [ph1] 루트 RMP -1599.57, 마스터 UB -1599.57 (x={3:300;5:400}), 블록 1, LP 누적 40 (경과 7s)
+    [탐색] x={3:300;5:400}            t -3299.57 → -2999.58 (block), 블록 2
+  [ph1] 루트 RMP -1431.50, 마스터 UB -1431.50 (x={4:300;5:300}), 블록 2, LP 누적 95 (경과 8s)
+  [orcl] x={4:300;5:300}            V in [-2931.50, -2927.76] (정확값 -2931.50), t0 -2931.50, 목표 -2926.13 (9s, 상한 300s) none, 블록 2, LB -Inf UB -1427.76 (경과 18s)
+         Gurobi Ω: OBJECTIVE_LIMIT, 노드 5881, 구성 3.6s
+  [1 단계 끝] 19s, belief 2, UB -1427.76 (v16: 끝난 까닭 인증, 총량 몫 180s)
+  [node   1] root                               깊이 0: RMP -1431.50, LB -1431.50, 정수, 열린 0, 주차 0, LB* -Inf UB -1427.76, 마스터 inc -1431.50 (PT Inf), 블록 2, MILP 1 (경과 19s)
+RESULT ccgbp g=3 status=Optimal x={4:300;5:300} LB=-1434.8967 UB=-1427.7579 gap=0.500% beliefs=2 노드 1 (가지침 1, 정확 1, 정수 1, 남은 0, 주차 0, 막힘 0) 안전장치 0 (no-good 0, restricted 0, μ 올림 0) time=19.7 (1 단계 19s) oracle=grb[]
+  시간: oracle 1 번 9s, 탐색 2 번 0s, 블록 LP 98 번 1s, 가격 MILP 1 번 0s (노드 122), RMP 17 번 0s (crossover 재시도 0), 생성기 구성 1s; 서로 다른 점 55 / 64
+  v12: 주차 0 번, 다시 엶 0 번, 마스터 incumbent oracle 0 번, 엄격 정확 CG 0 번, 후보점 2
+  v13: α 재사용 위반 0 번 (정확 평가 0 번 0s), α 풀 1
+  v14: 1 단계 상한 300s, 마감 루트 CG 건너뜀, 2 단계 마감 TL (하한 있음)
+  열: RMP 에 들어간 열 (블록 합) 22, 서로 다른 열 16, 번호를 붙인 점 61 / |X| 64
+  v17: tabu 켬, 라운드 5 (열 찾음 1), 넣은 열 1, LP 46 번, 0s; 정확 MILP 가 넣은 열 0 개의 지지점 최소 해밍 거리 
