@@ -669,10 +669,14 @@ t_ph1 = time() - wall
         PH1 ? @sprintf(" (v16: 끝난 까닭 %s, 총량 몫 %.0fs)", ph1_why, PH1_SHARE * TL) : ""); flush(stdout)
 
 # ---- 2 단계: branch-and-price ----
+# 2026-12-13: 정수 판정 (아래 integral) 과 분기 후보 (children) 가 같은 허용오차를 쓴다. 전에는 정수 판정 10⁻⁶·분기 후보 10⁻⁵ 라
+#   x 가 정수에서 10⁻⁶~10⁻⁵ 벗어난 노드는 분수인데 분기 변수가 없어 오류로 끝났다 (서버 S 20 L4 시드 4, 12-12 23:09). 10⁻⁵ 는 Gurobi IntFeasTol 기본값.
+#   [0, 1] 안의 x 에서 "정수 아님 (|x − round(x)| > INTTOL)" 과 "분기 후보 (INTTOL < x < 1 − INTTOL)" 가 정확히 같다.
+const INTTOL = 1e-5
 "분기: 거점 개설 o_j (분수) 를 strong branching (휴리스틱 열 생성 값의 곱 점수) 으로, 없으면 크기 x_jk"
 function children(N, xv, vpar)
     o = Dict(j => sum(xv[i] for i in sitevars(j)) for j in sites)
-    frac = [j for j in sites if !(j in N.opn) && 1e-5 < o[j] < 1 - 1e-5]
+    frac = [j for j in sites if !(j in N.opn) && INTTOL < o[j] < 1 - INTTOL]
     mk_open(j, e) = Node(copy(N.f0), copy(N.f1), union(N.opn, [j]), N.lb, e, N.depth + 1, N.tag * @sprintf(" o%d=1", j))
     mk_close(j, e) = Node(union(N.f0, sitevars(j)), copy(N.f1), copy(N.opn), N.lb, e, N.depth + 1, N.tag * @sprintf(" o%d=0", j))
     if !isempty(frac)
@@ -688,7 +692,7 @@ function children(N, xv, vpar)
         end
         return best
     end
-    fx = [i for i in al if 1e-5 < xv[i] < 1 - 1e-5]
+    fx = [i for i in al if INTTOL < xv[i] < 1 - INTTOL]
     isempty(fx) && return nothing
     i = fx[argmax([min(xv[i], 1 - xv[i]) for i in fx])]
     return (Node(copy(N.f0), union(N.f1, [i]), copy(N.opn), N.lb, vpar, N.depth + 1, N.tag * @sprintf(" x%d=1", i)),
@@ -760,10 +764,10 @@ while time() - wall < dl()
     # 2026-11-29: 휴리스틱 열 생성·탐색 중 마감 → 이 노드는 증명한 것이 없으므로 물려받은 하한 그대로 열린 노드에 되돌림 (LB 계산에 남도록). 루프 머리에서 끝남
     if time() - wall >= dl(); push!(openq, N); global nproc -= 1; continue; end
     v, xv = r[2], r[3]; lbN = N.lb
-    integral = all(i -> abs(xv[i] - round(xv[i])) < 1e-6, al)
+    integral = all(i -> abs(xv[i] - round(xv[i])) <= INTTOL, al)
     if v >= min(gapcut(), PT()) || integral                     # 자르거나 주차할 수 있을 때만 정확 가격 (v12: 주차 기준 PT 도)
         r = dwsolve!(N; exact=true, ubglob=UB, stopat=PT(), deadline=wall + dl()); global nexact += 1; upd_inc!(r[6])   # 2026-11-29: 마감 검사 (멈춰도 하한은 유효)
-        lbN = max(lbN, r[1]); v, xv = r[2], r[3]; integral = all(i -> abs(xv[i] - round(xv[i])) < 1e-6, al)
+        lbN = max(lbN, r[1]); v, xv = r[2], r[3]; integral = all(i -> abs(xv[i] - round(xv[i])) <= INTTOL, al)
     end
     c = integral ? pid(round.(xv)) : 0
     if integral
