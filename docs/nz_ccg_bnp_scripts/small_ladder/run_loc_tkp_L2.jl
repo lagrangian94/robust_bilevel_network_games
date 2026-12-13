@@ -34,7 +34,9 @@ TL = pf("LT_TL", "3600"); nw = pint("LT_WORKERS", "12"); PRE = envf("LT_PRE", "1
 GRBK() = (o = Gurobi.Optimizer(GRB_ENV); MOI.set(o, MOI.Silent(), true); MOI.set(o, MOI.RawOptimizerAttribute("Threads"), nw); o)
 ε̂, ε̃, δ = MODEL == :nominal ? (0.0, 0.0, Inf) : MODEL == :data ? (r, 0.0, Inf) : MODEL == :belief ? (0.0, r, Inf) :
           MODEL == :coupled ? (r, r, δc) : (r, r, Inf)
-mk(g, S, seed) = make_loc_tkp_L(; L=g, S=S, seed=seed, eps_hat=ε̂, eps_tilde=ε̃, delta=δ, beta=βL, box=BOX, tiers=tiers, lambdaU=lam)   # 사본: N_B = LSPEC
+SPOOL = envf("LT_S_POOL", ""); SPOOL = SPOOL == "" ? nothing : parse(Int, SPOOL)   # 2026-12-13 (5A): 겹치는 시나리오 묶음, 빈 값이면 예전 그대로
+SPOOL === nothing || println("  [설정] LT_S_POOL $SPOOL (수요 난수를 LT_S_POOL 개 시나리오만큼 뽑고 앞 S 개를 씀)")
+mk(g, S, seed) = make_loc_tkp_L(; L=g, S=S, seed=seed, eps_hat=ε̂, eps_tilde=ε̃, delta=δ, beta=βL, box=BOX, tiers=tiers, lambdaU=lam, S_pool=SPOOL)   # 사본: N_B = LSPEC
 
 const _RT_CACHE = Dict{Any,Tuple{Vector{Float64},Int}}()
 const _RT_DEADLINE = Ref(Inf)   # 2026-12-04 (계획 C1): 인스턴스마다 시작 시각 + TL. 반응 프리솔브는 남은 시간 안에서만 (넘기면 건너뜀, 고정은 유효해서 덜 조일 뿐)

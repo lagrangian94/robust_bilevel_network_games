@@ -103,7 +103,9 @@ const EPSH = MODEL == "coupled" ? RR : 0.0; const DELT = MODEL == "coupled" ? RR
 INST == "L" && include(joinpath(root, "nonzero_sum", "loc_tkp_L.jl"))
 nd = INST == "geo" ?
     make_loc_tkp(; g=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU, NB=parse(Int, envf("NB", "3"))) :
-    Base.invokelatest(make_loc_tkp_L; L=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU)
+    Base.invokelatest(make_loc_tkp_L; L=GEO, S=parse(Int, envf("S", "10")), seed=SEED, eps_hat=EPSH, eps_tilde=RR, delta=DELT, beta=0.4, lambdaU=LAMU,
+                      S_pool=(envf("S_POOL", "") == "" ? nothing : parse(Int, envf("S_POOL", ""))))   # 2026-12-13 (5A): 겹치는 시나리오 묶음, 빈 값이면 예전 그대로
+INST == "L" && envf("S_POOL", "") != "" && @printf("  [설정] S_POOL %s (수요 난수를 S_POOL 개 시나리오만큼 뽑고 앞 S 개를 씀)\n", envf("S_POOL", ""))
 @printf("  [설정] η %.1e, μ %.1e (상한 %.1e), oracle λᵁ %.1e, μη = %.3g, 시드 %d\n", ETA, MU, MU_MAX, LAMU, MU * ETA, SEED)
 @printf("  [설정] oracle 풀이기 %s\n", ORACLE == "grb" ? "grb (Ω 를 Gurobi NonConvex 로 직접), GRB_CFG [" * GRB_CFG_STR * "]" :
                                     ORACLE == "kkt" ? "kkt (KKT 재정식 비볼록 MIQP 를 Gurobi NonConvex 로, nz_kkt_value)" : "abb (α-B&B)")

@@ -11,7 +11,8 @@ const LSPEC = Dict(1 => (15, 2, 3, 3), 2 => (15, 3, 2, 2), 3 => (20, 2, 3, 3), 4
 
 function make_loc_tkp_L(; L::Int, S::Int=10, seed::Int=1, eps_hat::Real, eps_tilde::Real, delta::Real=Inf, beta::Real=0.4,
                         box::Bool=true, tiers=[200.0, 300.0, 400.0], q0::Real=150.0, q1::Real=2.0,
-                        p::Real=0.4, f::Real=0.3, quota::Real=300.0, lambdaU::Real=1e4, NB::Int=-1)
+                        p::Real=0.4, f::Real=0.3, quota::Real=300.0, lambdaU::Real=1e4, NB::Int=-1,
+                        S_pool::Union{Nothing,Int}=nothing)   # 2026-12-13: 겹치는 시나리오 묶음 (make_location_instance 참고), 기본은 예전 그대로
     d, nA, nBc, NBL = LSPEC[L]; NB = NB < 0 ? NBL : NB
     tiers = Float64.(tiers); K = length(tiers)
     v = 5.0; vsm = p / f; dist_res = 0.1
@@ -20,7 +21,7 @@ function make_loc_tkp_L(; L::Int, S::Int=10, seed::Int=1, eps_hat::Real, eps_til
     nd0 = make_location_instance(; coords=:random, n_loc=d, nA=nA, nB=nBc, NB=NB, S=S, seed=seed,
         bA=capA, bB=maximum(tiers), qB=750.0, dlo=50.0, dhi=150.0, v=v, p=p, f=f, dist_res=dist_res,
         reservation=:pooled, pool_limit=:store, quota=quota, eps_hat=eps_hat, eps_tilde=eps_tilde, beta=beta,
-        thetaU=θU, lambdaU=lambdaU)
+        thetaU=θU, lambdaU=lambdaU, S_pool=S_pool)
     M = nd0.meta
     nA, nst, ncu = M[:nA], M[:nst], M[:ncu]; nB = nst - nA
     iyR, iyS, rres, rcap, rdem, hidx = M[:iyR], M[:iyS], M[:rres], M[:rcap], M[:rdem], M[:hidx]

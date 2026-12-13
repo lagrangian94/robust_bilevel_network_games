@@ -437,7 +437,13 @@ function make_location_instance(; coords::Symbol=:sgb128, n_loc=8, nA=1, nB=4, N
         reservation::Symbol=:pooled, quota=wres, pool_limit::Symbol=:total,
         eps_hat=0.2, eps_tilde=0.2, beta=0.4,
         thetaU=:circuit, lambdaU=nothing, bigm::Symbol=:tight,
-        demand::Symbol=:iid, nfac::Int=2, fac_a=nothing, sgb15_dist::Symbol=:euclid, sgb15_set=nothing)
+        demand::Symbol=:iid, nfac::Int=2, fac_a=nothing, sgb15_dist::Symbol=:euclid, sgb15_set=nothing,
+        S_pool::Union{Nothing,Int}=nothing)
+    # S_pool (2026-12-13, 사용자 "고쳐도 돼", 심사 대응 5A): 수요 난수를 S_pool 개 시나리오만큼 뽑고 앞 S 개를 쓴다.
+    #   같은 시드에서 S < S' ≤ S_pool 이면 S 개 시나리오가 S' 개의 앞부분이 된다 (겹치는 시나리오 묶음).
+    #   기본 (nothing) 은 S_pool = S 라 예전과 같은 난수 호출, 같은 인스턴스.
+    Sp = S_pool === nothing ? S : S_pool
+    Sp >= S || error("make_location_instance: S_pool ($Sp) < S ($S)")
     reservation in (:pooled, :pair) || error("reservation = :pooled | :pair")
     pool_limit in (:total, :store) || error("pool_limit = :total | :store")
     reservation == :pair && pool_limit != :total && error("pool_limit 는 reservation = :pooled 전용")
@@ -494,9 +500,9 @@ function make_location_instance(; coords::Symbol=:sgb128, n_loc=8, nA=1, nB=4, N
         # Yanıkoğlu–Kuhn §7: ξ_i ~ U[μ_i/2, 3μ_i/2] 도시마다 독립, μ_i 는 인구에 따라 50~100
         demand == :iid || error("coords=:sgb15 은 demand = :iid (Yanıkoğlu–Kuhn 의 독립 균등 수요) 전용")
         μ = sgb15_mu(kd.pop)
-        ξ = round.(μ .* (0.5 .+ rand(rng, ncu, S)); digits=1)
+        ξ = round.(μ .* (0.5 .+ rand(rng, ncu, Sp)[:, 1:S]); digits=1)
     elseif demand == :iid
-        ξ = round.(dlo .+ (dhi - dlo) .* rand(rng, ncu, S); digits=1)
+        ξ = round.(dlo .+ (dhi - dlo) .* rand(rng, ncu, Sp)[:, 1:S]; digits=1)
     else
         # 지역 요인 수요 (2026-10-21): zero-sum 요인 용량 모형 (network_generator.jl generate_capacity_scenarios_factor_additive)
         # 과 같은 형태. ξ_js = clamp(c̄ + Σ_k F_jk z_ks, dlo, dhi), F_jk ~ U(−a, a), z_ks ~ Exp(1), c̄ = 범위 중앙.
@@ -504,7 +510,7 @@ function make_location_instance(; coords::Symbol=:sgb128, n_loc=8, nA=1, nB=4, N
         # a 기본값 = 0.4 c̄ (zero-sum 의 a/c̄ = 4/10 과 같은 비율)
         cbar = (dlo + dhi) / 2; a = fac_a === nothing ? 0.4 * cbar : Float64(fac_a)
         F = a .* (2 .* rand(rng, ncu, nfac) .- 1)
-        Z = -log.(rand(rng, nfac, S))                       # Exp(1)
+        Z = -log.(rand(rng, nfac, Sp)[:, 1:S])              # Exp(1)
         ξ = round.(clamp.(cbar .+ F * Z, dlo, dhi); digits=1)
     end
     @assert nA * bA > maximum(sum(ξ; dims=1)) "RCR/상계 논증: A 총용량 > 최대 총수요 필요"
