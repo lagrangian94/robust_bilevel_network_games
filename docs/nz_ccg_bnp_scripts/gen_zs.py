@@ -82,7 +82,9 @@ lines = t.split('\n')
 ix = [i for i, l in enumerate(lines) if l.startswith('nd = INST == "geo" ?')]
 assert len(ix) == 1, ix
 assert lines[ix[0] + 1].startswith('    make_loc_tkp(') and lines[ix[0] + 2].startswith('    Base.invokelatest(make_loc_tkp_L'), lines[ix[0]:ix[0] + 3]
-del lines[ix[0] + 1:ix[0] + 3]
+# 2026-12-14: 28e7d59 (5A) 부터 make_loc_tkp_L 호출이 S_pool= 이음 줄까지 두 줄 → 그 줄도 지움 (안 지우면 사본이 파싱 오류)
+assert lines[ix[0] + 3].lstrip().startswith('S_pool='), lines[ix[0]:ix[0] + 4]
+del lines[ix[0] + 1:ix[0] + 4]
 lines[ix[0]] = ('nd, td_zs = zs_instance(parse(Int, envf("S", "10")), LAMU)\n'
                 '@printf("  [zero-sum] net %s, seed %d, S %d, 호 %d (차단 가능 %d), γ %d, w %.4f, model %s, ε̂ %.2f, ε̃ %.2f, β %.2f, δ %.3f, 상자 %s, λᵁ %.1e, 카디널리티 %s\\n", '
                 'NET, ZSEED, nd.S, nd.nx, count(nd.x_allowed), nd.gamma, nd.meta[:w], MODEL, nd.eps_hat, nd.eps_tilde, ZBETA, nz_delta(nd), haskey(nd.meta, :box) ? "켬" : "끔", LAMU, string([(length(a), b) for (a, b) in nd.meta[:omp_card]]))')
