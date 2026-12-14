@@ -540,3 +540,8 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   | Benders | 8/10 | 97.7 s | 10/10 | 66.6 s | 18/20 | 80.8 s |
 
   Ours 와 Benders 는 같은 두 판 (L4 시드 6·8) 을 못 풀었고 간격도 같다 (1.31%, 0.52%). Ours+G 의 간격은 0.8~38.5%. x 는 두 판만 다르다. L3 시드 1 (Ours·Ours+G {3:200;4:300}, Benders {3:200;5:300}) 과 L4 시드 1 (Ours·Ours+G {4:300}, Benders {5:300}) 이고, 둘 다 Ours 와 Benders 의 [LB, UB] 가 겹쳐 허용오차 안 동률이다. 이어서 S 50 단계 (11:14 시작).
+- **12-14 11:35·11:37 겹침 사다리 S 50 두 판 EXIT 1 (L3 시드 1 Ours+G 67 s, L4 시드 2 Ours 108 s).** 오류는 `nz_belief_ccg_tree: 블록 생성기 LP INFEASIBLE` (oracle 뒤 새 belief 를 블록으로 넣고 그 점에서 처음 푸는 자리, ccgbp.jl 492 줄 add_and_secure!). 12-02 zero-sum Abilene 시드 1 Ours+G 판과 같은 오류. 사다리는 계속 돈다 (12:13 까지 S 50 14 판 중 이 둘만). 진단 (PC, 저장소 코드 안 바꿈):
+  - 생성기 LP 는 수학적으로 늘 실행 가능하다. 원시 쪽은 belief 와 무관하고 (같은 점에서 앞 블록은 OPTIMAL), 쌍대 쪽 단위 계 (Aᵀp ≥ c, p_XE ≤ t πFU 와 Aᵀp ≥ ℓ, p_XE ≤ t max|ℓ|) 의 최소 t 가 L4·L3 시드 1·2 S 50 에서 모두 0 (XE 행이 필요 없음).
+  - belief d 의 음수 잡음 가설은 아님. PC 판 (L3 시드 1 S 50, 평가 3 만 번) 의 최소 d −2.1e-11, max πFU 1.2 → 상한 U 의 음수 −2.5e-11. Gurobi 는 상한 −1e-6 까지 OPTIMAL, −2e-6 부터 INFEASIBLE.
+  - 생성기 동시 복사 (copy_model, 11-29 도입) 경합도 PC 에서 안 보임 (60 반복 × 복사본 12 × 점 4, 실행 불가·값 불일치 0). α-B&B oracle 은 worker 를 모두 기다린 뒤 돌아오고, 모형별 env 매개변수는 공유 env 로 새지 않는다.
+  - PC 에서 두 판을 다시 돌리면 경로가 갈라져 재현되지 않음. 남은 설명은 Gurobi 의 가짜 실행 불가능 판정 (서버에서만, 드묾).
