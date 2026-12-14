@@ -580,3 +580,5 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   - 지리 9 는 PC 재생에서 재현되지 않았고 (2,799 반복, 뜀 없음) cut 은 모두 유효했다 (scratchpad `diag_bd_g9.*`). 그래서 서버 마스터 풀이 쪽 문제로 보고 있었다.
   - PC 진단 (저장소 코드 수정 없음): scratchpad `diag_bd_jump.jl` 이 `_nz_omp_solve!` 를 다시 정의해 LB 가 1e5 넘게 뛰는 순간 Gurobi 상태·노드, 저장 cut 열거 최적, 같은 cut 새 마스터 (NumericFocus 0·3), x* 의 cut 최댓값을 찍고 MPS 를 남긴다. 지리 1 r 0.2 로 돌리는 중.
   - 표 칸은 그대로 0/15 (틀린 최적 = 미해결). 각주 † 의 "틀린 최적" 은 판이 바뀌어 남는다.
+  - PC 재생 (diag_bd_jump.jl, -t 12,1, TL 1,500 s): **재현 안 됨.** 2,884 반복 TimeLimit, LB −9,998,900 에서 뛰지 않음 (지리 9 와 같음). 그래서 서버 (Julia 1.13.1, 서버 Gurobi) 에서만 나는 문제로 본다.
+  - 서버 진단을 bdfix8 큐 뒤에 걸었다: `~/rbng_runs/diagjump/srv_diagjump.sh` (큐와 julia 가 모두 끝나면 diag_bd_jump_srv.jl 을 지리 1 r 0.2, TL 1,200 s 로 한 번, 약 10 분), 기록 `~/rbng_runs/diagjump.out`. 지금 큐는 건드리지 않음. 스크립트 사본 `docs/nz_ccg_bnp_scripts/bd_jump/`.
