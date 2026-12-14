@@ -582,3 +582,4 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   - 표 칸은 그대로 0/15 (틀린 최적 = 미해결). 각주 † 의 "틀린 최적" 은 판이 바뀌어 남는다.
   - PC 재생 (diag_bd_jump.jl, -t 12,1, TL 1,500 s): **재현 안 됨.** 2,884 반복 TimeLimit, LB −9,998,900 에서 뛰지 않음 (지리 9 와 같음). 그래서 서버 (Julia 1.13.1, 서버 Gurobi) 에서만 나는 문제로 본다.
   - 서버 진단을 bdfix8 큐 뒤에 걸었다: `~/rbng_runs/diagjump/srv_diagjump.sh` (큐와 julia 가 모두 끝나면 diag_bd_jump_srv.jl 을 지리 1 r 0.2, TL 1,200 s 로 한 번, 약 10 분), 기록 `~/rbng_runs/diagjump.out`. 지금 큐는 건드리지 않음. 스크립트 사본 `docs/nz_ccg_bnp_scripts/bd_jump/`.
+- **12-15 06:27 bdfix8 둘째 판 (지리 5 r 0.3, 수정 코드) = 정상 TimeLimit.** 3,607 s, 7,457 반복, 상한 없음, 오류 없음 (예전 판은 belief LP DUAL_INFEASIBLE 로 죽음). 이 칸은 0/15 그대로이고 "오류" 사유 하나가 빠진다.
