@@ -130,3 +130,7 @@
   - main3 국소 탐색 결정 (who = B<r>) 과 맞댐 (`docs/zs_interdiction_scripts/zs_cmp_belief_exact.py`): **148/150 같은 x**. 다른 둘 (abilene 시드 7 r 0.3, nobel_us 시드 8 r 0.1) 은 국소 탐색 x 의 Vq 가 정확 판의 [LB, UB] 안이라 허용오차 안의 동률이다. 틀린 결정 0.
   - 같은 x 에서 (LB − Vq)/LB 는 망·r 별 중앙 −0.4 ~ +0.3%, 최대 6.0% (abilene). Coupled-DR (중앙 5~8%, 최대 28%) 보다 국소 값이 훨씬 정확하다.
   - 그래서 zero-sum 가치 결정은 Coupled-DR·Belief-DR 둘 다 정확 해법이 확인한 결정이다 (각 148/150 같음, 나머지는 동률 또는 판정 불가). 원고 가치 표의 숫자는 그대로 둔다.
+- **표 tab:world 빈칸 (12-15, 사용자 "A" = PC 세계별 평가).** 새 판 없이 있는 평가로 채워진다.
+  - 입지 Belief-DR·Data-DR (r 0.3): 서버 재실행 150 건의 `geo/zsfin` 평가에 세 세계 (JU1.0·JU0.75·JU0.0) 가 모두 있다. `docs/nz_location_takeorpay_scripts/agg_lv_world.py` (agg_lv.py 의 읽기 부분 + 출력 몇 줄, 그림 안 씀). q95 / 평균 개선 %: ρ 1 B 2.18 / −0.31, D 1.72 / −2.89; ρ 0.75 B 1.77 / −0.60, D 2.25 / −3.03; ρ 0 B 2.36 / −0.50, D 1.94 / −3.42. 같은 집계의 Coupled·Product 가 원고 값 (7.07·6.83·4.08, 6.25·6.18·4.11) 과 같다.
+  - 망 차단 Product-DR: main3 의 `Cd0.6` (r 0.3, δ 0.6 = 2r 라 결합이 묶이지 않음 = Product). `docs/zs_interdiction_scripts/zs_world_product.py`. **50 인스턴스 모두 Product 결정 = Coupled 결정** 이라 모든 세계에서 값이 같다 (δ 0 도 1/50 만 다름, 12-02 의 δ 무관과 같은 그림). Belief·Data 열은 zs_imp3_out.txt 와 같다.
+  - 걸림: 원고 망 차단 가치 숫자 (tab:world 의 B·D·C, 보충 표) 는 main2 (CSV 유실) 다. main3 는 결정적 동률 규칙판이고 0A 정확 인증도 main3 결정과 대조했다. main3 로 바꾸면 ρ 0.75 Coupled 2.94 → 3.09 처럼 0.1~0.3 움직인다. 어느 판으로 쓸지 사용자 결정 대기.
