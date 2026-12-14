@@ -54,12 +54,47 @@ function _bccg_gen(C, d, r, μ, env, grp)
     return BCCGGen(P, xv, fixc, copy(d), copy(r), μ, grp, Dict{Vector{Float64},Float64}())
 end
 
-"생성기를 x̄ 에서 풀어 (값, 기울기)"
+const _BCCG_GEN_RETRY_N = Threads.Atomic{Int}(0)
+
+"""
+생성기를 x̄ 에서 풀어 (값, 기울기).
+
+처음 풀이가 OPTIMAL 이 아니면 다시 푼다 (2026-12-14, 겹침 사다리 S 50 두 판의 INFEASIBLE).
+생성기 LP 는 수학적으로 늘 실행 가능하다 (원시 쪽은 belief 와 무관, 쌍대 쪽은 XE 상한 행 없이도 실행 가능).
+그래서 수치 판정으로 보고 아래 순서로 다시 푼다.
+  1) 실패한 LP 를 MPS 로 남기고 (ENV BCCG_GEN_DUMP 의 폴더, 기본 tempdir()) 로그에 한 줄
+  2) 기저를 버리고 (GRBreset) 처음부터
+  3) 그래도 아니면 Presolve 0 + NumericFocus 3 (끝나면 기본값 −1·0 으로 되돌림)
+  4) 그래도 아니면 예전처럼 오류
+nz_alpha_bnb_dr.jl 의 노드 LP 재시도 (GRBreset 뒤 NumericFocus 3) 와 같은 방식이다. 처음 풀이가 OPTIMAL 이면 예전과 같다.
+"""
 function _bccg_gen_eval!(G::BCCGGen, x̄)
     for i in eachindex(x̄); set_normalized_rhs(G.fixc[i], x̄[i]); end
     optimize!(G.P)
-    termination_status(G.P) == MOI.OPTIMAL || error("nz_belief_ccg_tree: 블록 생성기 LP $(termination_status(G.P))")
-    return objective_value(G.P), [dual(G.fixc[i]) for i in eachindex(x̄)]
+    st = termination_status(G.P)
+    st == MOI.OPTIMAL && return objective_value(G.P), [dual(G.fixc[i]) for i in eachindex(x̄)]
+    k = Threads.atomic_add!(_BCCG_GEN_RETRY_N, 1) + 1
+    o = unsafe_backend(G.P)
+    f = joinpath(get(ENV, "BCCG_GEN_DUMP", tempdir()), "bccg_gen_fail_$(getpid())_$(k).mps")
+    wr = Gurobi.GRBwrite(o, f)
+    @printf("  [생성기 재시도 %d] 처음 풀이 %s (μ %.3g, 묶음 %d, x̄ 지지 %s, d∈[%.3g, %.3g], r∈[%.3g, %.3g]), LP %s\n", k, st, G.μ, G.grp,
+            string(findall(x̄ .> 0.5)), minimum(G.d), maximum(G.d), minimum(G.r), maximum(G.r), wr == 0 ? f : "저장 실패 (코드 $(wr))"); flush(stdout)
+    Gurobi.GRBreset(o, 0); optimize!(G.P); st2 = termination_status(G.P)
+    if st2 == MOI.OPTIMAL
+        @printf("  [생성기 재시도 %d] 기저 버리고 다시 풀어 OPTIMAL (값 %.6f)\n", k, objective_value(G.P)); flush(stdout)
+        return objective_value(G.P), [dual(G.fixc[i]) for i in eachindex(x̄)]
+    end
+    set_optimizer_attribute(G.P, "Presolve", 0); set_optimizer_attribute(G.P, "NumericFocus", 3)
+    local st3, out
+    try
+        optimize!(G.P); st3 = termination_status(G.P)
+        out = st3 == MOI.OPTIMAL ? (objective_value(G.P), [dual(G.fixc[i]) for i in eachindex(x̄)]) : nothing
+    finally
+        set_optimizer_attribute(G.P, "Presolve", -1); set_optimizer_attribute(G.P, "NumericFocus", 0)
+    end
+    out === nothing && error("nz_belief_ccg_tree: 블록 생성기 LP $(st) (기저 버림 $(st2), Presolve 0 + NumericFocus 3 $(st3), LP $(f))")
+    @printf("  [생성기 재시도 %d] 기저 버림 %s, Presolve 0 + NumericFocus 3 으로 OPTIMAL (값 %.6f)\n", k, st2, out[1]); flush(stdout)
+    return out
 end
 
 function nz_belief_ccg_tree(nd::NZData; time_limit=3600.0, tol=5e-3, mu=10.0, eta=0.1, mu_max=1e4, safeguard::Symbol=:nogood,
