@@ -598,3 +598,19 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
 - **12-15 10:52 서버 진단 v1 (지리 1 r 0.2, 수정 코드, diag_bd_jump_srv.jl) = LB 뜀 전에 belief LP 오류로 죽음.** 마스터 2,000 번 넘게 LB −9,998,900 (뜀 없음, 노드 1). 그 뒤 menu belief LP 가 `DUAL_INFEASIBLE` → 1236de0 의 같은 모형 dual simplex 재풀이도 `DUAL_INFEASIBLE` → `nz Ω: DUAL_INFEASIBLE` (wt_nested nz_omega.jl:457).
   - 뜻: (1) LB 뜀은 서버에서도 매번 나지는 않는다 (같은 코드 bdfix8 판은 it 1,918 에서 뜀). (2) 12-08 belief LP 수정 (같은 모형 dual simplex 한 번 더) 으로는 이 오류가 다 안 막힌다. 그래서 지리 5 r 0.2 를 수정 코드로 다시 돌려도 오류가 날 수 있다.
   - 진단 v2 (저장소 코드 수정 없음): `docs/nz_ccg_bnp_scripts/bd_jump/diag_bd_jump2_srv.jl` 이 nz_solve! 를 다시 정의해 비유계 보고가 나면 x̄·MPS, copy_model 새 모형 (warm start 없음) 기본·barrier·dual+NumericFocus 3+Presolve 0, 새 모형도 비유계면 ray 큰 성분, 같은 모형 dual simplex, 안 되면 GRBreset 뒤 기본을 찍고, OPTIMAL 이 나오면 계속 돌아 LB 뜀 진단까지 간다. `srv_diagjump2.sh` 가 지리 9 r 0.3 (서버 두 판 모두 약 450 s 에 뜀) → 지리 1 r 0.2, 각 TL 1,200 s. 10:55 시작, 길어야 40 분. 기록 `~/rbng_runs/diagjump2.out`.
+- **12-15 11:02 진단 v2 지리 9 r 0.3 = belief LP 오류의 원인을 찾음 (서버 Gurobi 13.0.3).** 마스터 1,697 번째 뒤 menu belief LP 가 x̄ = {6:400;14:400} 에서 DUAL_INFEASIBLE (LB 뜀 전). 같은 모형 dual simplex·GRBreset 뒤 기본도 DUAL_INFEASIBLE, 그러나 copy_model 새 모형 (Gurobi 기본 허용오차) 은 기본·barrier·dual 모두 OPTIMAL, 값 −52,168.04.
+  - 남긴 MPS (`diagjump/blp_g9_r0.3_1.mps`, 변수 13,537·제약 12,185) 를 새로 읽어 설정별로 풂 (`docs/nz_ccg_bnp_scripts/bd_jump/solve_blp.jl`):
+
+  | 설정 | 서버 (Gurobi 13.0.3, Julia 1.13.1, 9950X) | PC (Gurobi 13.0.0, Julia 1.11.2, 5900X) |
+  |---|---|---|
+  | 기본 | OPTIMAL −52,168.04 | OPTIMAL |
+  | tol 1e-9·NumericFocus 2 (belief LP 설정) | **DUAL_INFEASIBLE** | OPTIMAL |
+  | 같은 설정 + primal simplex | **DUAL_INFEASIBLE** | OPTIMAL |
+  | 같은 설정 + dual simplex | OPTIMAL | OPTIMAL |
+  | 같은 설정 + barrier | OPTIMAL | OPTIMAL |
+  | 같은 설정 + Presolve 0 | OPTIMAL | OPTIMAL |
+  | 같은 설정 + Threads 1 | OPTIMAL | OPTIMAL |
+
+  - 뜻: 이 LP 는 유계 (최적값 −52,168.04) 인데, 서버 Gurobi 13.0.3 은 build_nz_omega 의 허용오차 (Feasibility·Optimality 1e-9, NumericFocus 2) 에서 presolve 뒤 primal simplex 경로로 비유계라고 잘못 답한다. 기본 Method 는 여러 스레드면 concurrent 라 primal 이 먼저 끝나면 이 답이 나온다 → 경로·시간 의존으로 가끔 나는 이유. PC (13.0.0) 는 같은 LP 를 모든 설정에서 바로 푼다 → PC 에서 재현 안 되는 이유. 12-08 수정 (같은 모형 dual simplex) 이 안 듣는 것은 같은 모형의 presolve·기저 상태를 이어받기 때문으로 보인다 (새 모형 dual simplex 는 OPTIMAL).
+  - 서버·PC 패키지 차이: Gurobi.jl 1.9.3 / 1.9.2, JuMP 1.32.1 / 1.23.5, MOI 1.54.0 / 1.34.0.
+  - LB 뜀 (마스터) 이 같은 원인인지는 아직 모른다. 진단 v3 (`diag_bd_jump3_srv.jl`, 저장소 코드 수정 없음): 비유계 보고 뒤 reset_optimizer (Gurobi 모형을 버리고 JuMP 모형에서 다시 만듦) + dual simplex 로 계속 가고, LB 뜀 때 새 마스터를 기본·NumericFocus 3·Presolve 0·Threads 1·IntegralityFocus 0 으로, 제자리 마스터를 reset_optimizer 뒤 다시 푼다. `srv_diagjump3.sh` 가 v2 (지리 1, 11:22 끝) 뒤 지리 9 r 0.3 → 지리 1 r 0.2, 기록 `~/rbng_runs/diagjump3.out`.
