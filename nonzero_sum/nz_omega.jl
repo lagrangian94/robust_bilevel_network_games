@@ -435,8 +435,23 @@ function nz_set_belief!(O::NZOmega, nd::NZData, bel, σ)
 end
 
 
+"""Gurobi 모형을 버리고 (MOI.Utilities.reset_optimizer) 다음 optimize! 에서 새로 만들어 dual simplex 로 다시 푼다 (2026-12-15).
+Method 는 _nz_method_restore! 가 결과를 다 읽은 뒤 (다음 풀이 직전 또는 cut 을 읽은 직후) 되돌린다. 풀이 바로 뒤에 되돌리면
+JuMP 1.32 가 모형을 바뀐 것으로 보고 결과 읽기가 OptimizeNotCalled 로 깨진다 (1236de0 의 재풀이가 서버에서 성공하고도 죽은 이유)."""
+function _nz_resolve_fresh!(model::Model)
+    haskey(model.ext, :method_restore) || (model.ext[:method_restore] = get_optimizer_attribute(model, "Method"))
+    MOI.Utilities.reset_optimizer(model)
+    set_optimizer_attribute(model, "Method", 1)
+    optimize!(model)
+    return termination_status(model)
+end
+_nz_method_restore!(model::Model) =
+    haskey(model.ext, :method_restore) && set_optimizer_attribute(model, "Method", pop!(model.ext, :method_restore))
+
+
 "Ω (또는 belief LP) 를 x̄ 에서 풀기"
 function nz_solve!(O::NZOmega, nd::NZData, x̄; time_limit=nothing, gap=1e-5)
+    _nz_method_restore!(O.model)                        # 직전 재풀이 (_nz_resolve_fresh!) 가 바꾼 Method 를 되돌림
     nz_set_objective!(O, nd, x̄)
     time_limit === nothing ? set_time_limit_sec(O.model, nothing) : set_time_limit_sec(O.model, time_limit)
     O.belief_lp || set_optimizer_attribute(O.model, "MIPGap", gap)
@@ -446,10 +461,12 @@ function nz_solve!(O::NZOmega, nd::NZData, x̄; time_limit=nothing, gap=1e-5)
     #   서버 Benders 입지 지리 5 r 0.3·지리 1 r 0.2 가 menu 단계에서 이것으로 죽었다. PC 재현 (지리 5 r 0.3, menu belief 하나를
     #   X 8,464 점에서 사전식 warm start 로 풂): DUAL_INFEASIBLE 2 번, 같은 점을 dual simplex·barrier 로 풀면 둘 다 같은 값으로 OPTIMAL.
     #   → 비유계 보고는 dual simplex (Method 1) 로 한 번 다시 풀어 확인하고, 그래도 OPTIMAL 이 아니면 아래에서 오류.
+    # 2026-12-15: 같은 모형을 dual simplex 로 다시 풀면 서버 Gurobi 13.0.3 에서 다시 DUAL_INFEASIBLE 이었다 (지리 9 r 0.3,
+    #   x̄ = {6:400;14:400}. 같은 LP 를 새로 읽으면 기본·barrier·dual simplex 모두 OPTIMAL −52,168.04, PC Gurobi 13.0.0 은 정상).
+    #   Gurobi 모형을 버리고 새로 만들어 dual simplex 로 풀면 OPTIMAL (진단 v3) → _nz_resolve_fresh!.
     if O.belief_lp && st in (MOI.DUAL_INFEASIBLE, MOI.INFEASIBLE_OR_UNBOUNDED)
-        set_optimizer_attribute(O.model, "Method", 1); optimize!(O.model)
-        st2 = termination_status(O.model); set_optimizer_attribute(O.model, "Method", -1)
-        println("    [belief LP 재풀이] $st → dual simplex $st2"); flush(stdout)
+        st2 = _nz_resolve_fresh!(O.model)
+        println("    [belief LP 재풀이] $st → 새 모형 dual simplex $st2"); flush(stdout)
         st = st2
     end
     # LOCALLY_SOLVED: local 모드 (OptimalityTarget = 1) 의 정상 종료. 값은 실행가능해의 값일 뿐 상한이 아니므로 bound = NaN

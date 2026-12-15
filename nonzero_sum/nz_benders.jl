@@ -274,15 +274,38 @@ function _nz_mw_cut!(L::NZOmega, nd::NZData, x̄, zstar, x_core)
     return cut
 end
 
-"LP 해 (값 z) 로 cut. mw 면 MW 를 시도하고 실패 시 기본 cut. 반환 (cut, mw 성공 여부)"
+"""LP 해 (x̄ 에서 값 z) 로 cut. mw 면 MW 를 시도하고 실패 시 기본 cut. 반환 (cut, mw 성공 여부).
+
+2026-12-15: 유효한 cut 은 x̄ 에서 F(x̄) = z 를 넘을 수 없으므로 MW cut 은 x̄ 값이 z 의 양쪽 허용오차 안일 때만 받는다
+(예전에는 아래쪽만 확인). 서버 Gurobi 13.0.3 에서 Benders 입지 지리 1 r 0.2 (반복 1,917, z = −91,350.84)·지리 9 r 0.3
+(반복 1,748, z = −52,168.04) 이 menu 단계에서 계수가 모두 0 인 cut (t₀ ≥ 0) 을 받아 하한이 0 으로 뛰고 틀린 Optimal 로 끝났다.
+MW cut 을 버리면 x̄ 해를 다시 풀어 기본 cut 을 만든다 (예전에는 이 풀이의 상태를 보지 않음). 다시 푼 값이 z 와 다르면 Gurobi 모형을
+새로 만들어 dual simplex 로 한 번 더 풀고 (_nz_resolve_fresh!), 그래도 다르면 오류.
+위쪽 허용오차의 절대 1e-4 는 cut 계수 (~10⁷) 의 상쇄 잡음 몫: PC 시험에서 F(x̄) = 0 인 점의 MW cut 값이 2e-6 이었다."""
 function _nz_lp_cut!(L::NZOmega, nd::NZData, x̄, z; mw::Bool, x_core)
+    tol_lo, tol_hi = 1e-7 * max(1.0, abs(z)), 1e-6 * max(1.0, abs(z)) + 1e-4
+    cval(c) = c[:intercept] + dot(c[:slope], x̄)
+    at_z() = termination_status(L.model) == MOI.OPTIMAL && abs(objective_value(L.model) - z) <= tol_hi
     if mw
         c = _nz_mw_cut!(L, nd, x̄, z, x_core)
-        # x̄ 에서 값을 (거의) 유지하는 경우에만 MW cut 채택
-        c !== nothing && c[:intercept] + dot(c[:slope], x̄) >= z - 1e-7 * max(1.0, abs(z)) && return c, true
+        if c !== nothing && z - tol_lo <= cval(c) <= z + tol_hi
+            _nz_method_restore!(L.model)
+            return c, true
+        end
+        c !== nothing && cval(c) > z + tol_hi &&
+            (@printf("    [MW cut 버림] x̄ 에서 cut 값 %.6f 가 F(x̄) = %.6f 보다 큼\n", cval(c), z); flush(stdout))
         nz_set_objective!(L, nd, x̄); optimize!(L.model)        # 기본 cut 을 위해 x̄ 해 복원
+        if !at_z()
+            st1 = termination_status(L.model)
+            st2 = _nz_resolve_fresh!(L.model)
+            v2 = st2 == MOI.OPTIMAL ? objective_value(L.model) : NaN
+            @printf("    [x̄ 해 복원 재풀이] %s → 새 모형 dual simplex %s (값 %.6f, z %.6f)\n", st1, st2, v2, z); flush(stdout)
+            at_z() || error(@sprintf("nz cut: x̄ 해 복원이 z 와 맞지 않음 (%s, 값 %.6f, z %.6f)", st2, v2, z))
+        end
     end
-    return nz_cut_from_solution(L, nd, x̄), false
+    c = nz_cut_from_solution(L, nd, x̄)
+    _nz_method_restore!(L.model)                           # 해를 다 읽은 뒤 Method 복원
+    return c, false
 end
 
 
