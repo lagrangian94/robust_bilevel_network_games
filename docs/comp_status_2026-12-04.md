@@ -595,3 +595,6 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
 - **12-15 10:42 bdfix8 2 부 다섯째 판 (지리 6 r 0.2, 예전 코드, TL 3,600 s) = 정상 TimeLimit.** 3,608 s, 5,760 반복, LB −9,997,550, 상한 없음. FIX8 DONE 10:42.
   - bdfix8 8 판 정리: 정상 TimeLimit 다섯 (지리 2·3·4·6 r 0.2, 지리 5 r 0.3), 틀린 Optimal 둘 (지리 1 r 0.2, 지리 9 r 0.3, x = {}), 오류 하나 (지리 5 r 0.2, 예전 코드, belief LP). 상한을 얻은 판은 없어 지리 Benders 칸은 r 0.2·0.3 모두 0/15 그대로.
   - 서버 진단 (지리 1 r 0.2, diag_bd_jump_srv.jl, TL 1,200 s) 10:42 시작.
+- **12-15 10:52 서버 진단 v1 (지리 1 r 0.2, 수정 코드, diag_bd_jump_srv.jl) = LB 뜀 전에 belief LP 오류로 죽음.** 마스터 2,000 번 넘게 LB −9,998,900 (뜀 없음, 노드 1). 그 뒤 menu belief LP 가 `DUAL_INFEASIBLE` → 1236de0 의 같은 모형 dual simplex 재풀이도 `DUAL_INFEASIBLE` → `nz Ω: DUAL_INFEASIBLE` (wt_nested nz_omega.jl:457).
+  - 뜻: (1) LB 뜀은 서버에서도 매번 나지는 않는다 (같은 코드 bdfix8 판은 it 1,918 에서 뜀). (2) 12-08 belief LP 수정 (같은 모형 dual simplex 한 번 더) 으로는 이 오류가 다 안 막힌다. 그래서 지리 5 r 0.2 를 수정 코드로 다시 돌려도 오류가 날 수 있다.
+  - 진단 v2 (저장소 코드 수정 없음): `docs/nz_ccg_bnp_scripts/bd_jump/diag_bd_jump2_srv.jl` 이 nz_solve! 를 다시 정의해 비유계 보고가 나면 x̄·MPS, copy_model 새 모형 (warm start 없음) 기본·barrier·dual+NumericFocus 3+Presolve 0, 새 모형도 비유계면 ray 큰 성분, 같은 모형 dual simplex, 안 되면 GRBreset 뒤 기본을 찍고, OPTIMAL 이 나오면 계속 돌아 LB 뜀 진단까지 간다. `srv_diagjump2.sh` 가 지리 9 r 0.3 (서버 두 판 모두 약 450 s 에 뜀) → 지리 1 r 0.2, 각 TL 1,200 s. 10:55 시작, 길어야 40 분. 기록 `~/rbng_runs/diagjump2.out`.
