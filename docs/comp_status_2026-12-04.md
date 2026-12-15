@@ -620,3 +620,10 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
 - **12-15 11:20 진단 v3 지리 9 r 0.3: 비유계 보고 (마스터 1,787 번째 뒤, 같은 x̄ = {6:400;14:400}) 뒤 reset_optimizer + dual simplex 는 OPTIMAL.** 그다음 `objective_value` 에서 `OptimizeNotCalled` 로 죽음: Method 를 되돌리는 `set_optimizer_attribute` 가 JuMP 1.32.1 (서버) 에서 모형을 "바뀜" 으로 표시해 결과를 못 읽게 한다.
   - 같은 숨은 버그가 저장소 12-08 수정 (1236de0, nz_omega.jl nz_solve!) 에도 있다: 재풀이 뒤 Method 를 -1 로 되돌린 다음 objective_value 를 읽는다 → 서버에서는 재풀이가 성공해도 OptimizeNotCalled 로 죽는다 (지금까지는 재풀이가 늘 실패해서 안 드러남).
   - 지리 1 r 0.2 v3 는 11:20 시작 (11:41 쯤 끝), 같은 이유로 비유계 보고가 나면 죽는다.
+- **12-15 11:32 진단 v3 지리 1 r 0.2: 또 0 cut (2,444 번째, a = 0, g = 0), 그 전에 belief LP 비유계 보고 없음.** bdfix8 로그 (verbose 켬) 로 경로 확인: 지리 1 은 반복 1,917 menu cut (x = [9, 16, 25], V_menu = −91,350.84) 다음 반복에서 LB 0, 지리 9 는 반복 1,748 menu cut (x = [12, 36] = {6:400;14:400}, V_menu = −52,168.04, 진단 v3 비유계 보고와 같은 x̄·같은 값) 다음 반복에서 LB 0. → 0 cut 은 menu 단계에서 z 가 맞게 나온 뒤 MW 재풀이 (또는 MW 를 버린 뒤 x̄ 복원 풀이) 가 준 틀린 해에서 나왔다. z 자체는 맞았다.
+- **12-15 16:01 수정 6670aad (사용자 "고치고 세 판 다시") 과 서버 큐 bdfix9 시작.**
+  - nz_omega.jl `nz_solve!`: belief LP 비유계 보고 → Gurobi 모형을 버리고 새로 만들어 dual simplex (`_nz_resolve_fresh!`), Method 는 결과를 다 읽은 뒤 복원 (1236de0 의 JuMP 1.32 숨은 버그 해결).
+  - nz_benders.jl `_nz_lp_cut!`: MW cut 은 x̄ 값이 z 의 양쪽 허용오차 안일 때만 (위쪽 1e-6 상대 + 1e-4 절대). 버리면 x̄ 복원 풀이의 상태·값 확인 → 다르면 새 모형 재풀이 → 그래도 다르면 오류.
+  - 시험: PC (JuMP 1.23) 작은 LP 재풀이·복원, 틀린 z 의 오류 경로, 지리 1 r 0.2 250 s 정상 (MW 위쪽 검사에 F = 0 점 cut 값 2e-6 이 두 번 걸려 절대 1e-4 를 더함). 서버 (JuMP 1.32.1) 작은 LP 재풀이 뒤 결과 읽기·복원 정상.
+  - 남는 한계: z 자체가 틀린 OPTIMAL 이면 (지금까지 관찰 없음) 이 검사로 못 잡는다. x̄ 에서는 맞고 다른 점에서 틀린 MW 해도 못 잡는다.
+  - 큐 `srv_bd_fix9.sh 6670aad`: 지리 9 r 0.3 → 지리 1 r 0.2 → 지리 5 r 0.2, 각 TL 3,600 s, -t 12,1, LT_WORKERS 11 (bdfix8 1 부와 같은 설정, 지리 5 r 0.2 는 이번에 wt_nested 코드). 로그 `~/rbng_runs/bdfix9`, 기록 `bdfix9.out`. 19:05 쯤 끝.
