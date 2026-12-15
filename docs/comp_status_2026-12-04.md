@@ -641,3 +641,6 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
   - 빠진 것: Product-DR (r 0.3, 원고 세계 표) 는 ccgbp.jl 에 MODEL 이 없어 코드 수정이 필요하다 (허락 전). `nz_alpha_bnb_dr.jl` 의 미커밋 기울기 행 수정은 기본값 꺼짐 (slope = :none) 이라 이번 판에 영향 없음.
   - 출력 `output/loc_value_exact` (gitignore), 큐 기록 `queue.out`.
 - **12-16 보충 표 H.2 (tab:comp-radius) 의 각주 † 도 지움 (원고 저장소, 푸시 전).** 지리 Benders r 0.3 칸도 15 판 모두 정상 TimeLimit 이 되어 (지리 9 bdfix9, 지리 5 c1d6640) 본문 표 3 과 같은 처리. ‡ (Abilene Ours+G) 는 그대로.
+- **12-16 03:40 서버 SGB128 S 50 시범 세 판 시작 (사용자 "입지 sgb128 S=50 일단 우리꺼로 해보긴 할래?" → "시범세판").** `srv_s50_pilot.sh`: 지리 13 (S 20 에서 817 s) → 1 (2,133 s) → 2 (S 20 TL, 간격 5.56%), 시드 1, Ours, S 50, TL 7,200 s, -t 12,1, R 0.2. 코드·생성기는 S 20 행과 같음 (wt_s20 f24e730 의 `ccgbp_s20_srv.jl`, `loc_tkp_s20.jl` = 1.11 해시 고정). 로그 `~/rbng_runs/s50q`, 기록 `s50q/srv_s50_pilot.out`. 최대 6 시간.
+  - 예상 (S 20 로그 30 판 668~7,200 s, 중앙 약 2,100 s, 무작위 L4 의 S 20 → 50 Ours SGM 3.4 배): 상당수가 TL 에 걸릴 수 있다. 결과를 보고 15 판 (최대 30 시간) 을 정한다.
+  - 지리 인스턴스는 S 마다 시나리오를 새로 뽑는다 (겹침 S_pool 은 무작위 L 인스턴스만). S 50 은 S 10·20 시나리오를 포함하지 않는다.
