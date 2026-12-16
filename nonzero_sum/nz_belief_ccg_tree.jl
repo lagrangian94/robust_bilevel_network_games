@@ -45,6 +45,7 @@ end
 
 "belief (d, r), 벌점 μ 의 블록 생성기 LP 를 env 위에 만든다"
 function _bccg_gen(C, d, r, μ, env, grp)
+    d = _bccg_clean_d(d)                       # 2026-12-17: 음수 잡음 정리 (nz_belief_ccg.jl). G.d 도 정리한 값
     nx = C.nd.nx
     P = Model(() -> (o = Gurobi.Optimizer(env); MOI.set(o, MOI.Silent(), true); MOI.set(o, MOI.RawOptimizerAttribute("Threads"), 1); o))
     xv = @variable(P, [1:nx]); tP = @variable(P)

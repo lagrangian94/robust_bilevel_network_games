@@ -157,8 +157,23 @@ end
 "섭동된 follower 목적의 계수 (최대화형): d_s c_j + η r_s ℓ_j (d_s > 0 인 시나리오만 섭동)"
 _bccg_ceta(nd, d, r, η, j, s) = d[s] * nd.c[j] + (d[s] > 0 ? η * r[s] * nd.ell[j] : 0.0)
 
+"""
+belief d 의 음수 잡음을 0 으로 (2026-12-17). d 는 시나리오 확률이라 음수가 없어야 한다.
+oracle·탐색에서 온 d 에 −4e-12 같은 음수 잡음이 있으면 블록 LP 에서 pd 상한 U = d_s·πFU 가 음수가 되고,
+같은 시나리오의 쌍대 행 우변 d_s·c_j (c_j < 0) 가 양수가 되어 정확한 산술로도 실행 불가능하다
+(서버 SGB128 S 50 지리 2 의 생성기 LP, IIS = 그 행 하나·음수 상한 하나·pd ≥ 0).
+−1e-9 이상인 음수는 0 으로 두고, 그보다 작은 음수는 잡음이 아니므로 오류. 음수가 없으면 d 를 그대로 돌려준다.
+"""
+function _bccg_clean_d(d)
+    dmin = minimum(d)
+    dmin >= 0 && return d
+    dmin < -1e-9 && error("nz_belief_ccg: belief d 에 음수 $(dmin) (잡음 한도 −1e-9 보다 작음)")
+    return max.(d, 0.0)
+end
+
 "belief (d, r) 의 블록을 마스터에 추가. 반환 = 지울 때 쓸 (변수, 제약) 목록"
 function _bccg_add_block!(C, d, r, μ)
+    d = _bccg_clean_d(d)
     nd, M, x, t0, η = C.nd, C.M, C.x, C.t0, C.eta
     m, ny, nh, S = nz_m(nd), nz_ny(nd), nz_nh(nd), nd.S; nW = size(nd.W, 1)
     vars = VariableRef[]; cons = ConstraintRef[]
@@ -220,6 +235,7 @@ end
 
 """고정 x̄ 에서 블록 값: (L_b(x̄) at μ, 극한값 L∞ = min{C_L : 섭동 최적 plan}, 필요한 μ*). LP 두 개."""
 function _bccg_block_at(C, x̄, d, r, μ)
+    d = _bccg_clean_d(d)
     nd, η = C.nd, C.eta
     m, ny, nh, S = nz_m(nd), nz_ny(nd), nz_nh(nd), nd.S
     P = Model(C.lp_opt)
