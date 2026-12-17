@@ -457,8 +457,9 @@ function _nz_capH(a, nd::NZData)
     return b
 end
 
-"""Ω 를 Ipopt 로 로컬 최적화. 출발점 = α̂ 고정 LP 해. 반환 로컬 해의 α (없으면 nothing)."""
-function nz_ipopt_local_alpha(nd::NZData, x̄, F::NZOmega, α̂; max_time=60.0, deadline=Inf)
+"""Ω 를 Ipopt 로 로컬 최적화. 출발점 = α̂ 고정 LP 해. 반환 로컬 해의 α (없으면 nothing).
+stop: 인자 없는 함수, true 를 돌려주면 Ipopt 를 멈춤 (기본은 마감 시각만 봄)."""
+function nz_ipopt_local_alpha(nd::NZData, x̄, F::NZOmega, α̂; max_time=60.0, deadline=Inf, stop=() -> false)
     z = nz_eval_alpha!(F, nd, α̂)
     (isnan(z) || z == -Inf) && return nothing
     L = build_nz_omega(nd; optimizer=Ipopt.Optimizer, mode=:global, solver_params=false)
@@ -467,7 +468,7 @@ function nz_ipopt_local_alpha(nd::NZData, x̄, F::NZOmega, α̂; max_time=60.0, 
     set_optimizer_attribute(L.model, "print_level", 0)
     set_optimizer_attribute(L.model, "warm_start_init_point", "yes")
     set_optimizer_attribute(L.model, "mu_init", 1e-4)
-    MOI.set(L.model, Ipopt.CallbackFunction(), (args...) -> time() < deadline)
+    MOI.set(L.model, Ipopt.CallbackFunction(), (args...) -> time() < deadline && !stop())
     for (name, X) in L.v
         haskey(F.v, name) || continue
         X isa VariableRef && (set_start_value(X, value(F.v[name])); continue)
@@ -524,7 +525,9 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
                       ls_root_rounds::Int=50, ls_child_rounds::Int=3, ls_inout=0.5, ls_pen=1e4,
                       dyn_threads::Bool=false, dyn_budget::Int=nworkers, dyn_method::Int=3, lp_presolve::Int=0,
                       defer_rows::Bool=false, lp_crossover::Int=-1, purge_k::Int=0,
-                      alt_lp::Bool=false, alt_maxit::Int=30)
+                      alt_lp::Bool=false, alt_maxit::Int=30, ipopt_stop::Bool=false)
+    # ipopt_stop (2026-12-18, 시험용, 같은 문서 11.45): heuristic_task 의 Ipopt 를 호출이 끝나면 (done[]) 바로 멈춤.
+    #   기본 (false) 은 Ipopt 가 마감 시각 t_end 만 보므로, 판정이 나도 진행 중인 Ipopt (최대 ipopt_time) 를 기다린다.
     # alt_lp (2026-12-17, 문서 docs/nz_ccg_bnp_2026-11-23.md 11.45): 교대 LP 해 찾기 (별도 task 하나, Gurobi Env 하나 더).
     #   노드 완화 해 α̂ (상한이 큰 노드부터, 이미 출발한 점은 건너뜀) 에서 출발해
     #     α 고정 LP (nz_eval_alpha!, 정확) → 그 해의 belief (a, b, r, d, e) 를 고정한 belief LP
@@ -806,7 +809,8 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
         a0 = _nz_capH(fill(minimum(nd.wvec) / nh, nh), nd)
         while !done[] && t_end - time() > 15.0
             push!(tried, round.(a0; digits=3))
-            aloc = nz_ipopt_local_alpha(nd, x̄, Fh, a0; max_time=min(ipopt_time, t_end - time()), deadline=t_end)
+            aloc = nz_ipopt_local_alpha(nd, x̄, Fh, a0; max_time=min(ipopt_time, t_end - time()), deadline=t_end,
+                                        stop=(ipopt_stop ? (() -> done[]) : (() -> false)))
             ipopt_calls[] += 1
             if aloc !== nothing
                 z = nz_eval_alpha!(Fh, nd, aloc)

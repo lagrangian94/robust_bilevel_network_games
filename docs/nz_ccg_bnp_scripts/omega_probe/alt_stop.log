@@ -1,0 +1,28 @@
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+oracle = 저장소 nz_alpha_bnb, alt_lp = true, ipopt_stop = true (false 판은 alt_bnb.log 의 alt_lp=true 줄), worker 4, 시간 90.0 s, Julia 스레드 6
+== grid5x5 s2 g2 S10 25;37          목표 26.24, 참값 [26.45, 26.55]
+   ipopt_stop=true     7.9 s  해 ≥ 목표 (위반) 해 26.4484 상한 26.9061 노드    24 ipopt 1 | climb 2.0 s
+== nobel_us s6 g2 S10 20;34         목표 11.77, 참값 [12.05, 12.17]
+   ipopt_stop=true     0.9 s  해 ≥ 목표 (위반) 해 11.8746 상한 12.5178 노드     6 ipopt 1 | climb 0.2 s
+== sioux_falls s1 g2 S10 52;73      목표 22.76, 참값 [22.97, 22.98]
+   ipopt_stop=true     1.7 s  해 ≥ 목표 (위반) 해 22.9737 상한 23.0522 노드     8 ipopt 1 | climb 0.4 s
+== sioux_falls s2 g2 S10 11;73      목표 14.15, 참값 [14.45, 14.60]
+   ipopt_stop=true     1.5 s  해 ≥ 목표 (위반) 해 14.4541 상한 14.8273 노드     3 ipopt 1 | climb 0.2 s
+== abilene s1 g3 S20 5;8;15         목표 7.61, 참값 [7.97, 8.37]
+   ipopt_stop=true     3.3 s  해 ≥ 목표 (위반) 해 7.8115 상한 9.9720 노드     7 ipopt 1 | climb 0.8 s
+== nobel_us s2 g3 S20 7;20;25       목표 10.97, 참값 [11.00, 11.00]
+   ipopt_stop=true    90.5 s  판정 못 함       해 10.8597 상한 11.1940 노드   216 ipopt 2 | climb 42.3 s
+== sioux_falls s1 g3 S20 14;35;73   목표 20.15, 참값 [20.23, 20.24]
+   ipopt_stop=true    10.3 s  해 ≥ 목표 (위반) 해 20.2410 상한 21.3731 노드    11 ipopt 1 | climb 5.9 s
+   !! 해가 참값 상한보다 큼
+ALT_STOP DONE
+
+real	2m22.548s
+user	0m0.000s
+sys	0m0.015s
