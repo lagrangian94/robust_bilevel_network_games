@@ -1,0 +1,31 @@
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+oracle = 저장소 nz_alpha_bnb (기본 인자), 비교 alt_lp = false | true, worker 4, 시간 90.0 s, Julia 스레드 6
+== grid5x5 s2 g2 S10 25;37          목표 26.24, 표 판 abb 해 25.93, 참값 [26.45, 26.55]
+   alt_lp=false   90.1 s  판정 못 함       해 25.9253 상한 26.6963 노드   707 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    60.4 s  해 ≥ 목표 (위반) 해 26.4484 상한 27.1855 노드     5 | 출발 2 belief LP 3 LB 올림 2 실패 0 (0.4 s)
+== nobel_us s6 g2 S10 20;34         목표 11.77, 표 판 abb 해 11.67, 참값 [12.05, 12.17]
+   alt_lp=false   90.2 s  판정 못 함       해 11.3557 상한 12.3825 노드   963 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    60.2 s  해 ≥ 목표 (위반) 해 11.8746 상한 12.5178 노드     5 | 출발 2 belief LP 4 LB 올림 2 실패 0 (0.1 s)
+== sioux_falls s1 g2 S10 52;73      목표 22.76, 표 판 abb 해 22.67, 참값 [22.97, 22.98]
+   alt_lp=false   90.5 s  판정 못 함       해 22.3764 상한 22.9829 노드   500 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    60.9 s  해 ≥ 목표 (위반) 해 22.9737 상한 23.0522 노드     8 | 출발 2 belief LP 3 LB 올림 2 실패 0 (0.7 s)
+== sioux_falls s2 g2 S10 11;73      목표 14.15, 표 판 abb 해 14.38, 참값 [14.45, 14.60]
+   alt_lp=false   90.6 s  판정 못 함       해 13.8619 상한 14.7450 노드   394 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    61.0 s  해 ≥ 목표 (위반) 해 14.4541 상한 14.8273 노드     4 | 출발 2 belief LP 2 LB 올림 2 실패 0 (0.4 s)
+== abilene s1 g3 S20 5;8;15         목표 7.61, 표 판 abb 해 7.30, 참값 [7.97, 8.37]
+   alt_lp=false   91.0 s  판정 못 함       해 7.1291 상한 8.8313 노드   273 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    60.5 s  해 ≥ 목표 (위반) 해 7.8115 상한 9.9720 노드     8 | 출발 1 belief LP 2 LB 올림 2 실패 0 (1.5 s)
+== nobel_us s2 g3 S20 7;20;25       목표 10.97, 표 판 abb 해 10.97, 참값 [11.00, 11.00]
+   alt_lp=false   90.7 s  판정 못 함       해 10.1298 상한 11.1372 노드   264 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    90.2 s  판정 못 함       해 10.8597 상한 11.1415 노드   267 | 출발 175 belief LP 359 LB 올림 6 실패 0 (43.3 s)
+== sioux_falls s1 g3 S20 14;35;73   목표 20.15, 표 판 abb 해 20.11, 참값 [20.23, 20.24]
+   alt_lp=false   93.4 s  판정 못 함       해 17.5388 상한 20.5116 노드    92 | 출발 0 belief LP 0 LB 올림 0 실패 0 (0.0 s)
+   alt_lp=true    62.8 s  해 ≥ 목표 (위반) 해 20.2410 상한 21.3731 노드     9 | 출발 4 belief LP 9 LB 올림 4 실패 0 (4.6 s)
+   !! 해가 참값 상한보다 큼
+ALT_BNB DONE

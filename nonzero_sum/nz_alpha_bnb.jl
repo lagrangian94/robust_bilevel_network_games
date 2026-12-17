@@ -15,7 +15,7 @@ true_dro/global_bilinear_solver.jl (zero-sum) 의 구조를 그대로 따른다.
 RLT 행은 위반된 것만 분리해 추가. 부모 상자 행은 자식에서도 유효 → 지우지 않고 무효 행은 rhs=−∞ 로 비활성.
 
 탐색: worker 병렬 (worker 마다 Gurobi env/LP), best-first + diving. 분기: 곱 위반이 가장 큰 α_i, 분할점 α̂_i.
-LB: 노드 α̂ 고정 LP + Ipopt 로컬 해 (α 를 고정해 정확한 LP 로 재평가한 값만 LB).
+LB: 노드 α̂ 고정 LP + Ipopt 로컬 해 (α 를 고정해 정확한 LP 로 재평가한 값만 LB). alt_lp = true 면 교대 LP (α 고정 ↔ belief 고정) 도.
 
 사용:  r = nz_alpha_bnb(nd, x̄; nworkers=12, time_limit=300.0, rel_gap=1e-4)
 Julia 는 `-t (nworkers + 2),1` 로 실행 (interactive 스레드 1 개: 메인 루프·타이머).
@@ -509,7 +509,8 @@ end
     nz_alpha_bnb(nd, x̄; nworkers, time_limit, rel_gap, target, ...)
 
 target: LB ≥ target 이거나 UB ≤ target 이면 즉시 종료 (Benders "t₀ 보다 큰 값이 있는가" 판정용).
-반환 Dict: :LB (incumbent 값), :UB (dual bound), :α (incumbent α), :is_exact, :nodes, :time, :root_UB, :ipopt_calls
+반환 Dict: :LB (incumbent 값), :UB (dual bound), :α (incumbent α), :is_exact, :nodes, :time, :root_UB, :ipopt_calls,
+  alt_lp 계측 :alt_starts (교대 LP 출발점 수), :alt_lps (belief LP 횟수), :alt_up (LB 를 올린 횟수), :alt_fail, :t_alt
 """
 function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_limit=300.0, rel_gap=1e-4,
                       dive_max=3, maxrounds=30, min_width=1e-7, ipopt_time=60.0,
@@ -522,7 +523,15 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
                       node_lp::Symbol=:full, ls_mw::Bool=false, ls_follower::Bool=false,
                       ls_root_rounds::Int=50, ls_child_rounds::Int=3, ls_inout=0.5, ls_pen=1e4,
                       dyn_threads::Bool=false, dyn_budget::Int=nworkers, dyn_method::Int=3, lp_presolve::Int=0,
-                      defer_rows::Bool=false, lp_crossover::Int=-1, purge_k::Int=0)
+                      defer_rows::Bool=false, lp_crossover::Int=-1, purge_k::Int=0,
+                      alt_lp::Bool=false, alt_maxit::Int=30)
+    # alt_lp (2026-12-17, 문서 docs/nz_ccg_bnp_2026-11-23.md 11.45): 교대 LP 해 찾기 (별도 task 하나, Gurobi Env 하나 더).
+    #   노드 완화 해 α̂ (상한이 큰 노드부터, 이미 출발한 점은 건너뜀) 에서 출발해
+    #     α 고정 LP (nz_eval_alpha!, 정확) → 그 해의 belief (a, b, r, d, e) 를 고정한 belief LP
+    #     (mode = :belief_lp, 곱 ζL·ζF·ζW 가 α 에 선형, 아래 climb_task 주석) → 그 α 를 다시 α 고정 LP 로
+    #   를 값이 오르는 동안 (최대 alt_maxit 번) 되풀이. LB 에는 α 고정 LP 값만 넣는다 (heuristic_task 와 같은 규칙).
+    #   기존 해 찾기 (α̂ 고정 LP, Ipopt) 에는 belief 를 고정하고 α 를 푸는 단계가 없다. zero-sum 에서 abb 가 위반 해를 못 찾아
+    #   막힌 일곱 점 (scratch alt_lp.jl, PC): 루트 α̂ 에서 1 초 안에 300 s 판 해보다 나은 해 6 곳, 참값 하한 3 곳.
     # purge_k: worker 모델에서 purge_k 개 노드 동안 비활성인 RLT 행을 지움 (0 = 안 지움, 기존)
     # defer_rows: 노드의 마지막 분리 라운드 행을 다시 풀지 않고 자식 노드로 미룸 (_nz_sep_solve! 의 defer_last). 노드당 LP 1 회.
     # lp_crossover: barrier 의 Crossover (-1 자동, 0 끔: 기저 없이 내부점 해. S=200 자식 노드 LP 5~7 s → 3.4~5.5 s).
@@ -565,9 +574,11 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
     mk(env) = () -> (o = Gurobi.Optimizer(env); MOI.set(o, MOI.Silent(), true);
                      MOI.set(o, MOI.RawOptimizerAttribute("Threads"), 1); o)
     # envs: 호출자가 Env 를 넘길 수 있음 (worker 당 하나 + heuristic 용 하나, 동시 사용 금지).
-    #   학술 WLS 라이선스 (동시 세션 2 개) 에서 로컬 검증할 때만 쓰는 용도. 기본은 풀에서 nworkers+1 개.
-    envs = envs === nothing ? _nz_envs(nworkers + 1) : envs
-    length(envs) >= nworkers + (heuristic ? 1 : 0) || error("nz_alpha_bnb: envs 가 부족함 (worker $nworkers + heuristic $(heuristic))")
+    #   학술 WLS 라이선스 (동시 세션 2 개) 에서 로컬 검증할 때만 쓰는 용도. 기본은 풀에서 nworkers+1 개 (alt_lp 면 하나 더).
+    #   heuristic 은 envs[end], alt_lp 는 envs[nworkers + 1] 을 쓴다 (둘 다 켜면 개수 검사로 서로 다른 Env).
+    envs = envs === nothing ? _nz_envs(nworkers + 1 + (alt_lp ? 1 : 0)) : envs
+    length(envs) >= nworkers + (heuristic ? 1 : 0) + (alt_lp ? 1 : 0) ||
+        error("nz_alpha_bnb: envs 가 부족함 (worker $nworkers + heuristic $(heuristic) + alt_lp $(alt_lp))")
     Ps = [_nz_build_sep(nd, x̄; optimizer=mk(envs[i]), varpi_mc=varpi_branch) for i in 1:nworkers]
     lp_method != 1 && for P in Ps
         set_optimizer_attribute(P.O.model, "Method", lp_method); P.O.model.ext[:lp_method] = lp_method   # 재시도 후 복원값
@@ -600,10 +611,11 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
     node_cands = Tuple{Float64,Vector{Float64}}[]
     ipopt_calls = Ref(0)
     pruned_ub = Ref(-Inf)          # 허용오차로 버린 노드의 상한 (보고 UB 에 포함해야 유효)
+    alt_starts = Ref(0); alt_lps = Ref(0); alt_up = Ref(0); alt_fail = Ref(0); t_alt = Ref(0.0)   # alt_lp 계측 (climb_task 만 씀)
 
     globalUB() = max(LB[], isempty(open) ? -Inf : maximum(n[3] for n in open), maximum(inflight), pruned_ub[])
-    offer!(z, a) = lock(lk) do
-        z > LB[] && (LB[] = z; best_α[] = copy(a))
+    offer!(z, a) = lock(lk) do     # LB 를 올렸으면 true
+        z > LB[] ? (LB[] = z; best_α[] = copy(a); true) : false
     end
 
     function worker(wid)
@@ -818,8 +830,75 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
         end
     end
 
+    # alt_lp: 교대 LP 해 찾기 (위 alt_lp 주석). Env 는 envs[nworkers + 1] 하나를 이 task 의 두 모형 (α 고정, belief 고정) 이 차례로 씀.
+    #   belief LP: belief (a, b, r, d, e) 를 고정하고 ζL = α r̂, ζF = α d̂, ζW = α ϖ̂ (ϖ̂ = 직전 α 고정 LP 의 해, ϖ 는 변수로 둠).
+    #   nz_set_belief! (H 행 ϖ 고정 + nz_repair_cert) 를 쓰지 않는 이유: 최대흐름 (zero-sum) 에는 보정에 쓸 상한 없는 비음 행이 없어
+    #   nz_repair_cert 가 오류 (grid5x5 s2 {25;37}, 2026-12-17). θ = 0 이면 ζW 가 목적에 없어 이 LP 는 Ω 의 정확한 restriction,
+    #   θ > 0 이면 ζW 를 직전 ϖ̂ 로 둔 근사라 α 의 방향만 준다 (어느 쪽이든 LB 는 α 고정 LP 값만).
+    function climb_task()
+        lpopt = mk(envs[nworkers + 1])
+        Fc = nz_build_fixed_alpha(nd, x̄; optimizer=lpopt)
+        Bc = build_nz_omega(nd; optimizer=lpopt, mode=:belief_lp)
+        nz_set_objective!(Bc, nd, x̄)
+        vB = Bc.v
+        seen = Set{Vector{Float64}}()
+        key(a) = round.(a; digits=4)
+        function evalz(a)               # α 고정 LP 값. 실행 불가·시간 초과·수치 실패는 −Inf (LB 에 안 씀)
+            set_time_limit_sec(Fc.model, max(t_end - time(), 0.1))
+            z = nz_eval_alpha!(Fc, nd, a)
+            return isnan(z) ? -Inf : z
+        end
+        while !done[] && t_end - time() > 1.0
+            a0 = nothing
+            lock(lk)
+            try
+                best = -Inf
+                for (zc, a) in node_cands
+                    (zc > best && !(key(a) in seen)) && (best = zc; a0 = a)
+                end
+            finally
+                unlock(lk)
+            end
+            if a0 === nothing
+                sleep(0.05); continue
+            end
+            push!(seen, key(a0))
+            tc = time(); alt_starts[] += 1
+            a = _nz_capH(a0, nd)
+            z = evalz(a)
+            if z > -Inf
+                offer!(z, a) && (alt_up[] += 1)
+                for _ in 1:alt_maxit
+                    (done[] || t_end - time() <= 0.5) && break
+                    bel_raw = nz_read_belief(Fc, nd)          # 직전 α 고정 LP 의 해
+                    bel = nz_clean_belief(bel_raw, nd)
+                    for f in (:a, :b, :r, :d, :e), s in 1:S; fix(vB[f][s], bel[f][s]; force=true); end
+                    for i in 1:nh, s in 1:S
+                        set_normalized_coefficient(vB[:cL][i, s], vB[:α][i], -bel[:r][s])
+                        set_normalized_coefficient(vB[:cF][i, s], vB[:α][i], -bel[:d][s])
+                    end
+                    for (jj, k) in enumerate(vB[:Hr]), s in 1:S
+                        set_normalized_coefficient(vB[:cW][jj, s], vB[:α][nd.hrow[k]], -bel_raw[:ϖ][k, s])
+                    end
+                    set_time_limit_sec(Bc.model, max(t_end - time(), 0.1))
+                    zb = _nz_solve_lp!(Bc.model); alt_lps[] += 1
+                    isfinite(zb) || (alt_fail[] += 1; break)   # belief LP 실행 불가 (−Inf)·시간 초과 (NaN)·수치 실패 (Inf)
+                    a2 = _nz_capH(value.(Bc.v[:α]), nd)
+                    push!(seen, key(a2))
+                    z2 = evalz(a2)
+                    z2 > -Inf || (alt_fail[] += 1; break)
+                    offer!(z2, a2) && (alt_up[] += 1)
+                    z2 > z + 1e-7 * max(1.0, abs(z)) || break
+                    z = z2
+                end
+            end
+            t_alt[] += time() - tc
+        end
+    end
+
     tasks = [Threads.@spawn worker(i) for i in 1:nworkers]
     heuristic && push!(tasks, Threads.@spawn heuristic_task())
+    alt_lp && push!(tasks, Threads.@spawn climb_task())
     t_log = time()
     while true
         sleep(0.2)
@@ -847,5 +926,6 @@ function nz_alpha_bnb(nd::NZData, x̄; nworkers=Threads.nthreads() - 2, time_lim
                 :nodes => nodes[], :time => time() - t0, :root_UB => root_UB[], :ipopt_calls => ipopt_calls[], :presolve_fixed => nfix, :ls_cuts => length(ls_pool),
                 :t_relax => t_relax[], :thr_hist => [a[] for a in thr_hist], :t_eval => t_eval[], :t_node => t_node[],
                 :numerr => _NZ_NUMERR[], :numerr_fail => _NZ_NUMERR_FAIL[], :lpstat => lock(() -> copy(_NZ_LPSTAT), _NZ_RESTORE_LOCK),
-                :purged => sum(get(P.O.model.ext, :purged, 0) for P in Ps), :rows_end => [length(P.allrows) for P in Ps])
+                :purged => sum(get(P.O.model.ext, :purged, 0) for P in Ps), :rows_end => [length(P.allrows) for P in Ps],
+                :alt_starts => alt_starts[], :alt_lps => alt_lps[], :alt_up => alt_up[], :alt_fail => alt_fail[], :t_alt => t_alt[])
 end
