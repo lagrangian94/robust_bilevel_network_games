@@ -754,4 +754,4 @@ P2 전체 (L4 시드 1~10, r 0.2, TL 3,600 s):
     - Gurobi NonConvex 도 해 (구간 아래 끝) 는 바로 찾지만 쌍대 한계 (위 끝) 가 300~900 s 안에 루트 근처에서 거의 안 움직인다. 지리 1 의 같은 x {9:200;10:300;15:200} 에서 α-B&B (worker 11, 300 s) 의 위 끝은 −2,338 이었고 Gurobi 는 −2,071 이다.
     - 호출 하나가 상한을 다 쓰니 판마다 oracle 을 1~4 번밖에 못 부른다. 생성기 LP 재시도·d 음수 오류는 세 판 모두 없었다.
     - 따라서 S 50 의 병목 (follower oracle 의 쌍대 한계) 은 oracle 을 Gurobi 로 바꿔도 그대로다.
-
+  - **12-18 사용자 "\"--\" 로 두기".** 원고 표 2 (tab:computational) 의 SGB128 S 50 여섯 칸은 원래 "--" 그대로. 각주에 "A dash marks a setting that was not run on all instances.", 5.2 절 Benders 단락 끝에 시범 한 문장 (세 지리, Ours·Ours+G 모두 7,200 s 안에 못 풂, 부분문제 한계가 Algorithm S2 와 전역 풀이기 모두에서 천천히 조여짐). 원고 저장소 로컬 커밋, 푸시는 사용자 허락 대기.
